@@ -7,7 +7,7 @@
   </picture>
 </h1>
 
-**An agent skill that draws diagrams as one self-contained HTML + SVG file, in your brand.<br>52 diagram types. No shadows. No Mermaid slop.**
+**An agent skill that draws diagrams as one self-contained HTML + SVG file, in your brand.<br>54 diagram types. No shadows. No Mermaid slop.**
 
 [![GitHub stars](https://img.shields.io/github/stars/cathrynlavery/diagram-design?style=flat-square&color=bf4520)](https://github.com/cathrynlavery/diagram-design/stargazers)
 [![skills.sh installs](https://skills.sh/b/cathrynlavery/diagram-design?style=flat-square)](https://skills.sh/cathrynlavery/diagram-design/diagram-design)
@@ -260,7 +260,7 @@ The model already understood the content. What it was missing was taste, so I wr
 
 ## What it makes
 
-52 diagram types, each in three static variants: minimal light, minimal dark, and full-editorial. Open any of them directly in a browser. There is no build step, JavaScript, or external image dependency.
+54 diagram types, each in three static variants: minimal light, minimal dark, and full-editorial. Open any of them directly in a browser. There is no build step, JavaScript, or external image dependency.
 
 <table>
 <tr>
@@ -350,6 +350,8 @@ The model already understood the content. What it was missing was taste, so I wr
 </tr>
 <tr>
   <td align="center" width="33%"><a href="docs/screenshots/git-graph.png"><img src="docs/screenshots/thumbs/git-graph.webp" alt="Git graph"></a><br><b>Git graph</b><br><sub>Branches, merges and tags</sub></td>
+  <td align="center" width="33%"><a href="docs/screenshots/packet-structure.png"><img src="docs/screenshots/thumbs/packet-structure.webp" alt="Packet structure"></a><br><b>Packet structure</b><br><sub>Bit positions and field widths</sub></td>
+  <td align="center" width="33%"><a href="docs/screenshots/procedure-chart.png"><img src="docs/screenshots/thumbs/procedure-chart.webp" alt="Procedure chart"></a><br><b>Procedure chart</b><br><sub>People and paperwork, AFMAN 38-102 symbols</sub></td>
 </tr>
 </table>
 
@@ -365,7 +367,7 @@ Axonometric plan uses the same projection for one floor or one site: walls cut a
 
 SBGN draws a biological process as a bipartite species/process map: macromolecules and process squares inside a compartment, with consumption, production, reversible, and modulation arcs. See the [carotenoid cleavage example](skills/diagram-design/assets/example-sbgn.html) and its [reference](skills/diagram-design/references/type-sbgn.md). Architecture and Nested remain the types for runtime systems and containment without reactions.
 
-**Browse the live gallery:** [cathrynlavery.github.io/diagram-design](https://cathrynlavery.github.io/diagram-design/), or open [`skills/diagram-design/assets/index.html`](skills/diagram-design/assets/index.html) locally to flip through every diagram with light / dark / full-editorial tabs. Each type has one number, 01 to 52; its variants and worked examples carry the same number with a letter. The searchable diagram navigation starts open; click the preview to collapse it and use **Diagrams** to reopen it. The active diagram name and variant controls stay visible.
+**Browse the live gallery:** [cathrynlavery.github.io/diagram-design](https://cathrynlavery.github.io/diagram-design/), or open [`skills/diagram-design/assets/index.html`](skills/diagram-design/assets/index.html) locally to flip through every diagram with light / dark / full-editorial tabs. Each type has one number, 01 to 54; its variants and worked examples carry the same number with a letter. The searchable diagram navigation starts open; click the preview to collapse it and use **Diagrams** to reopen it. The active diagram name and variant controls stay visible.
 
 ---
 
@@ -433,7 +435,7 @@ See [`skills/diagram-design/references/onboarding.md`](skills/diagram-design/ref
 
 Onboard a brand once, save the result as a named profile, then add a `.diagram-design` marker containing `profile: <slug>` to each client project. Marker projects read `~/.diagram-design/profiles/<slug>.md` directly, so parallel workspaces can use different brands without overwriting a shared installed `style-guide.md`.
 
-The profile library is shared across Claude Code, Codex, Factory Droid, and Pi. Use `/diagram-design:profile` in Claude Code, `/profile` in Factory Droid or Pi, or ask in natural language in any host. See [`profiles.md`](skills/diagram-design/references/profiles.md) for the storage, marker, and recovery contract.
+The profile library is shared across Claude Code, Codex, Factory Droid, and Pi. Use `/diagram-design:profile` in Claude Code, `/profile` in Factory Droid or Pi, or ask in natural language in any host. See [`profiles.md`](skills/diagram-design/references/profiles.md) for the storage, marker, and recovery contract. Three shipped presets (`blueprint`, `mono-print`, `graphite`) live in [`skills/diagram-design/references/presets/`](skills/diagram-design/references/presets/) and load like profiles.
 
 ---
 
@@ -514,9 +516,42 @@ What never carries over: source or renderer coordinates, source palette, source 
 
 ---
 
+## Check committed diagrams in CI
+
+Diagrams kept in a repository can go stale: someone edits a label, the box no longer fits it, and nobody looks at the picture again. A reusable GitHub Action runs the skill's own checks, `self_check.py` and `verify_geometry.py`, on every push and pull request, and fails the run when a diagram has a problem. Each problem shows up as an annotation on the file and line, worded the way the checks word it: which parts, by how many px, and what to move.
+
+Add `.github/workflows/diagrams.yml` to your repository:
+
+```yaml
+name: Diagrams
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: cathrynlavery/diagram-design@main
+        with:
+          files: docs/diagrams/**/*.html
+```
+
+`files` takes one or more globs, separated by spaces or new lines; `**` reaches into subfolders. A pattern that matches no files fails the run, so a renamed folder cannot turn the check off without anyone noticing. The action needs Python 3.9 or later on the runner, which GitHub's hosted runners have, and nothing else. Replace `@main` with a full commit SHA if you want updates to reach your CI only after you review them.
+
+To run the same check without GitHub, from a checkout of this repository:
+
+```bash
+python3 scripts/check-diagrams.py 'docs/diagrams/**/*.html'
+```
+
+---
+
 ## Export to PNG / SVG
 
-Diagrams ship as self-contained HTML, but you can export the diagram itself for Figma, slides, or social cards. SVG export also carries CDATA-wrapped diagram CSS, including selectors bound to the original SVG root, and preserves quoted selector values containing comment delimiters. Numeric character references in SVG text and attributes retain their HTML meaning (for example, `&#128;` stays `€`). Use the slash command for your agent:
+Diagrams ship as self-contained HTML, but you can export the diagram itself for Figma, slides, or social cards. SVG export also carries CDATA-wrapped diagram CSS, including selectors bound to the original SVG root, and preserves quoted selector values containing comment delimiters. Numeric character references in SVG text and attributes retain their HTML meaning (for example, `&#128;` stays `€`). You can export `流程.html` directly to `流程.svg` without renaming the source. Use the slash command for your agent:
 
 **Pi:**
 
@@ -553,6 +588,56 @@ Both formats are diagram-only: editorial cards and headers from `-full` variants
 For motion-enabled HTML, export the explicit final state: open `?motion=static`, wait for `document.fonts.ready`, and confirm the motion root has `data-frame="static"` before capture. Use `?motion=step&step=N` only when a named intermediate frame was requested.
 
 ---
+## What this skill accesses
+
+
+- **Shell:** The skill runs its bundled Python scripts locally for diagram self-checks, geometry verification, import extraction, rendering, export, and issue-report drafting. Its MCP server runs on the user's computer over standard input/output and operates on an existing diagram file; it does not create the diagram. The issue-report helper can use the GitHub CLI (`gh`) to search existing issues for duplicates while drafting a report, if `gh` is installed and authenticated; this sends keywords from the scrubbed report title to GitHub. The `--submit` option controls whether a new issue is created. If `gh` is unavailable or unauthenticated, the helper prints a prefilled GitHub link. Before submitting, it scrubs paths and sensitive-looking values from the report.
+
+- **Browser:** Visual previews and PNG/PDF exports open the local diagram HTML in Chromium through Playwright. A preview is written to a temporary folder; requested exports are written beside the source HTML. The page may load the Google Fonts stylesheet linked by the diagram (or no external font resource when system fonts are used). Website-based brand onboarding can use `agent-browser` or `fetch` to inspect an external URL, but the skill requires the user's explicit confirmation before contacting that URL; fetched page content is treated as untrusted data.
+- **Files:** The skill reads the diagram and source files needed for the requested task. Checks and SVG export read the source diagram; rendering writes a temporary preview; requested SVG, PNG, or PDF exports are written beside the source HTML. Brand onboarding can update `references/style-guide.md`; profile commands can read and save profiles under `~/.diagram-design/profiles/`; and a project can contain a `.diagram-design` marker selecting a profile. The MCP server reads only `.html` and `.htm` diagram files and writes exports only beside their source.
+
+## MCP server
+
+The skill ships a small MCP server, so an app that speaks MCP can check and export a diagram as one of its own actions. The agent still writes the HTML from the type guides; the server only works on a file that already exists. It runs on your computer over stdio and needs Python 3.9 or later and nothing else. `check` and SVG export read only the file. `render` and PNG or PDF export open the HTML in a local browser, which loads the Google Fonts stylesheet the diagram links (nothing, with system fonts).
+
+| Action | What it does |
+|---|---|
+| `check` | Runs `self_check.py` and `verify_geometry.py` on a diagram file and returns every problem. Each one names the parts by their labels, gives the overlap or distance in px, and says what to move where. |
+| `render` | Returns a PNG preview of the diagram so the agent can look at it. Writes only to a temporary folder. |
+| `export` | Writes `<name>.svg`, `<name>.png` or `<name>.pdf` next to the HTML file. |
+
+`render`, and `export` to PNG or PDF, need Playwright: `pip install playwright && playwright install chromium`. `check` and SVG export work without it. The server reads only `.html` files, and `export` writes only beside its source.
+
+Get the server by cloning this repository. The `scripts/` folder of a copy installed with `npx skills add` works too. Use the absolute path to `mcp_server.py` in the steps below.
+
+```bash
+git clone https://github.com/cathrynlavery/diagram-design ~/diagram-design
+```
+
+**Claude Desktop.** Open **Settings → Developer → Edit Config**. In `claude_desktop_config.json`, add the server and restart Claude Desktop:
+
+```json
+{
+  "mcpServers": {
+    "diagram-design": {
+      "command": "python3",
+      "args": ["/Users/you/diagram-design/skills/diagram-design/scripts/mcp_server.py"]
+    }
+  }
+}
+```
+
+**Cursor.** Put the same `mcpServers` block in `~/.cursor/mcp.json` for every project, or `.cursor/mcp.json` for one, then turn on **diagram-design** under **Settings → MCP**.
+
+**Claude Code.**
+
+```bash
+claude mcp add diagram-design -- python3 ~/diagram-design/skills/diagram-design/scripts/mcp_server.py
+```
+
+On Windows, use `"command": "python"` and a path such as `"C:\\Users\\you\\diagram-design\\skills\\diagram-design\\scripts\\mcp_server.py"`. Installing the skill or the plugin does not start the server; add it only if you want it.
+
+---
 
 ## Architecture
 
@@ -565,6 +650,7 @@ diagram-design/
 ├── .codex-plugin/                    # Codex plugin manifest
 ├── .factory-plugin/                  # Factory Droid marketplace + plugin manifest
 ├── .qoder-plugin/                    # Qoder native plugin manifest
+├── action.yml                        # reusable GitHub Action: check committed diagrams
 ├── commands/
 │   ├── export-diagram.md             # plugin export command
 │   ├── import-drawio.md              # plugin draw.io import command
@@ -585,6 +671,10 @@ diagram-design/
 │       ├── SKILL.md                  # philosophy, selection guide, checklist
 │       ├── references/               # loaded only when a type or primitive is chosen
 │       │   ├── style-guide.md        # single source of truth for colors + fonts
+│       │   ├── presets/
+│       │   │   ├── blueprint.md      # cool white, one blueprint-blue accent
+│       │   │   ├── mono-print.md     # black/grey ink, heavier-ink accent
+│       │   │   └── graphite.md       # dark paper, one copper accent
 │       │   ├── semantic-patterns.md  # behavior patterns independent of layout
 │       │   ├── animation.md          # optional motion + accessibility contract
 │       │   ├── onboarding.md         # the URL-to-tokens flow
@@ -631,7 +721,9 @@ diagram-design/
 │       │   ├── type-medallion.md
 │       │   ├── type-nested.md
 │       │   ├── type-org-chart.md
+│       │   ├── type-packet-structure.md
 │       │   ├── type-polar.md
+│       │   ├── type-procedure-chart.md
 │       │   ├── type-process.md
 │       │   ├── type-pyramid.md
 │       │   ├── type-quadrant.md
@@ -662,6 +754,9 @@ diagram-design/
 │       │   ├── plantuml_extract.py   # PlantUML → structured IR
 │       │   ├── export_svg.py         # standalone SVG export
 │       │   ├── export_png.py         # Playwright PNG renderer
+│       │   ├── export_pdf.py         # Playwright vector PDF exporter
+│       │   ├── mcp_server.py         # MCP server: check, render, export
+│       │   ├── report_issue.py       # drafts a scrubbed bug report or feature request
 │       │   ├── self_check.py         # packaged output self-check (runs installed)
 │       │   └── verify_geometry.py    # label, connector and port geometry (runs installed)
 │       └── assets/
@@ -735,6 +830,7 @@ No matter how many types exist, the agent only reads the one you need. Add a new
 - The output is one `.html` file that opens double-clicked, offline, with no network requests beyond Google Fonts, and none at all with system fonts.
 - Screen readers announce the diagram's title and description; `prefers-reduced-motion` shows the complete static frame.
 - `python3 skills/diagram-design/scripts/self_check.py <file>` prints `OK` on the generated file (add `--offline` to also fail on the Google Fonts link).
+- `python3 skills/diagram-design/scripts/verify_geometry.py <file>` reports 0 findings. When it does find something, the message names the boxes by their labels and says how far to move what, for example `'API' (line 41) and 'Cache' overlap by 12x64px - move 'Cache' right 36px (to x=284)`.
 - After brand onboarding, new diagrams use your site's paper, ink, accent, and fonts, with a fidelity receipt naming each.
 
 If any of these fail, that's a bug worth filing.

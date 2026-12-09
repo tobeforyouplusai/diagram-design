@@ -71,7 +71,7 @@ LOOP_REFERENCE = ROOT / "skills/diagram-design/references/type-loop.md"
 LOOP_EXAMPLE_GLOB = "example-loop*.html"
 OUTPUT_SPEC_REFERENCE = ROOT / "skills/diagram-design/references/output-spec.md"
 VARIANTS = ("", "-dark", "-full")
-VISUAL_TYPE_COUNT = 52
+VISUAL_TYPE_COUNT = 54
 AGENT_SKILLS_DESCRIPTION_MAX = 1024
 PLUGIN_DESCRIPTION_MAX = 500
 # Types whose selection-table name differs from its description vocabulary.
@@ -137,6 +137,8 @@ REQUIRED_PACKAGED_RUNTIME_FILES = frozenset(
         "scripts/plantuml_extract.py",
         "scripts/export_svg.py",
         "scripts/export_png.py",
+        "scripts/export_pdf.py",
+        "scripts/report_issue.py",
         "assets/template.html",
         "assets/template-dark.html",
         "assets/template-full.html",
@@ -202,6 +204,57 @@ def check_onboarding_user_verification(errors: list[str], markdown: str) -> None
     if not (identifies_output and tasks_user and stays_pending):
         errors.append(
             "onboarding.md does not require user verification of the output document"
+        )
+
+
+def check_unattended_style_gate(
+    errors: list[str], skill_markdown: str, onboarding_markdown: str
+) -> None:
+    """Unattended runs take an explicit, never-silent default through §0 (ADR 0022)."""
+    gate = skill_markdown.split("## 0.", 1)[-1].split("\n## ", 1)[0]
+    skill = normalized(gate)
+    skill_ok = (
+        "**unattended runs**" in skill
+        and "take **(e)** without writing a marker or editing `style-guide.md`" in skill
+        and "state beside the deliverable that it uses the shipped default skin" in skill
+        and "can be restyled on request" in skill
+        and "never ship it silently" in skill
+        and "if a user can answer, ask" in skill
+        and "(references/onboarding.md#unattended-runs)" in skill
+    )
+    if not skill_ok:
+        errors.append(
+            "SKILL.md §0 lost the unattended-runs branch of the style gate "
+            "(explicit, never-silent default; ADR 0022)"
+        )
+
+    # One case-insensitive match both finds the section and proves it exists, so a
+    # case-only heading edit (same `#unattended-runs` anchor) cannot crash the check.
+    heading = re.search(
+        r"^##[ \t]+unattended runs[ \t]*#*[ \t]*$",
+        onboarding_markdown,
+        re.IGNORECASE | re.MULTILINE,
+    )
+    if heading is None:
+        errors.append("onboarding.md has no '## Unattended runs' section")
+        return
+    section = onboarding_markdown[heading.end():].split("\n## ", 1)[0]
+    text = normalized(section)
+    onboarding_ok = (
+        "resolve any `.diagram-design` marker first" in text
+        and "never substitute the default skin for a named profile" in text
+        and "take **(e) default** without asking" in text
+        and "do not write a `.diagram-design` marker and do not edit `style-guide.md`" in text
+        and "state beside the deliverable" in text
+        and "can be restyled on request" in text
+        and "never ship the default skin silently" in text
+        and "when a user can answer, the gate asks as usual" in text
+    )
+    if not onboarding_ok:
+        errors.append(
+            "onboarding.md 'Unattended runs' lost a rule: marker first, no default "
+            "for a named profile, (e) without asking, no marker or style-guide writes, "
+            "a stated default with its restyle offer, or asking when a user can answer"
         )
 
 
@@ -1772,7 +1825,7 @@ def export_defaults_error(name: str, text: str) -> str | None:
         match = PRODUCE_BOTH.search(bullet)
         if not match:
             continue
-        flags = [flag for flag in ("--svg-only", "--png-only") if flag in bullet[: match.start()]]
+        flags = [flag for flag in ("--svg-only", "--png-only", "--pdf-only") if flag in bullet[: match.start()]]
         if flags:
             return (
                 f"{name} Defaults lists {', '.join(flags)} among the cases that produce "
@@ -1785,7 +1838,7 @@ def export_defaults_error(name: str, text: str) -> str | None:
 def check_export_surface_parity(errors: list[str], root: Path) -> None:
     """commands/export-diagram.md and prompts/export-diagram.md must both carry the mutual-exclusion rule.
 
-    Neither may list `--svg-only` or `--png-only` among the cases its Defaults
+    Neither may list `--svg-only`, `--png-only`, or `--pdf-only` among the cases its Defaults
     says produce both formats, since each flag emits only its own format (#474).
     """
     command_path = root / "commands/export-diagram.md"
@@ -1798,14 +1851,14 @@ def check_export_surface_parity(errors: list[str], root: Path) -> None:
         return
     command_text = command_path.read_text(encoding="utf-8")
     prompt_text = prompt_path.read_text(encoding="utf-8")
-    rule_re = re.compile(r"--svg-only.*--png-only.*mutually exclusive", re.IGNORECASE)
+    rule_re = re.compile(r"--svg-only.*--png-only.*--pdf-only.*mutually exclusive", re.IGNORECASE)
     if not rule_re.search(command_text):
         errors.append(
-            "commands/export-diagram.md missing `--svg-only` and `--png-only` mutual-exclusion rule"
+            "commands/export-diagram.md missing `--svg-only`, `--png-only`, and `--pdf-only` mutual-exclusion rule"
         )
     if not rule_re.search(prompt_text):
         errors.append(
-            "prompts/export-diagram.md missing `--svg-only` and `--png-only` mutual-exclusion rule"
+            "prompts/export-diagram.md missing `--svg-only`, `--png-only`, and `--pdf-only` mutual-exclusion rule"
         )
     for name, text in (
         ("commands/export-diagram.md", command_text),
@@ -1843,6 +1896,11 @@ def main() -> int:
     check_onboarding_user_verification(
         errors, ONBOARDING_REFERENCE.read_text(encoding="utf-8")
     )
+    check_unattended_style_gate(
+        errors,
+        SKILL.read_text(encoding="utf-8"),
+        ONBOARDING_REFERENCE.read_text(encoding="utf-8"),
+    )
     check_line_dark_skin(errors, LINE_DARK_EXAMPLE.read_text(encoding="utf-8"))
     check_loop_station_origin(
         errors,
@@ -1872,7 +1930,8 @@ def main() -> int:
         "reference links and style-guide anchors, asset citations, packaged support "
         "files, routing surfaces, size-preset surfaces, "
         "manifest descriptions, Factory install contract, type-count routing, "
-        "High-Level invariants, onboarding trust boundary, Line dark-skin contract, "
+        "High-Level invariants, onboarding trust boundary, unattended style gate, "
+        "Line dark-skin contract, "
         "Loop station origin, "
         "font-link parity, title fallback order, type-ramp contract, registered legacy "
         "type sizes, split routing, export surface parity"
