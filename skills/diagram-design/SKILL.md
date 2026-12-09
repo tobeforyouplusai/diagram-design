@@ -199,7 +199,9 @@ Type-reference snippets write roles as placeholders: `{ink}`, `{ink @ 0.40}` for
 
 **Typography:** Instrument Serif for the H1 title and italic callouts, Geist sans 600 for node names, Geist Mono for sublabels, eyebrows, and arrow labels. Sizes, weights, and the font `<link>`: [style-guide.md § Typography](references/style-guide.md#typography); per-preset type ramp: [output-spec.md](references/output-spec.md). When the user asks for offline output, system fonts, or no Google Fonts, follow [style-guide.md § Font source](references/style-guide.md#font-source).
 
-**Non-Latin labels** — extend the family: [Korean](references/style-guide.md#korean-labels), [Chinese](references/style-guide.md#traditional-chinese-labels), [Cyrillic](references/style-guide.md#cyrillic-labels).
+**Non-Latin labels** — extend the family: [Korean](references/style-guide.md#korean-labels), [Chinese](references/style-guide.md#traditional-chinese-labels), [Japanese](references/style-guide.md#japanese-labels), [Cyrillic](references/style-guide.md#cyrillic-labels).
+
+**Japanese report diagrams (fork addition)** — when the diagram is a Japanese-language report figure, read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type: it carries the report-specific type-selection table, spatial anchors, complexity and splitting rules, and the pre/post checklist that sit on top of this skill's rules. Where it and this skill disagree, this skill wins.
 
 **Mono is for technical content only** — never as a blanket "dev" font, and never JetBrains Mono.
 

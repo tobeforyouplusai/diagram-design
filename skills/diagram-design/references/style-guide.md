@@ -166,6 +166,28 @@ Three rules follow from Han metrics, mirroring the Hangul ones:
 
 Simplified Chinese takes the same three rules with the Simplified stack (`'Noto Sans SC'`, `'PingFang SC'`, `'Microsoft YaHei'`). That face does not ship in the link, so Simplified labels still resolve through whatever the viewer has locally.
 
+### Japanese labels
+
+(Fork addition, 2026-12-09: this section carries the Japanese rules proven in report work; the Korean and Chinese sections above are the pattern it follows.)
+
+Geist and Instrument Serif carry no Japanese glyphs. A Japanese `<text>` element extends its own family — never swap the skin:
+
+```svg
+<text font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif">受注データ検証</text>
+```
+
+Unlike the Korean and Chinese faces, **Noto Sans JP and Noto Serif JP do not ship in the font link above**. For a diagram whose labels are Japanese, add both families to that diagram's link (`Noto+Sans+JP:wght@400;500;600` and `Noto+Serif+JP:wght@400`) so the web font resolves before any locally installed one and the same file renders identically across machines; the local families in the stack follow it for offline viewing. Page titles need the serif equivalent — `'Instrument Serif', 'Noto Serif', 'Noto Serif JP', serif` — with `Noto Serif` ahead of the JP face, as the Cyrillic section below prescribes for CJK serifs. For mono sublabels that must carry Japanese-adjacent technical text, use `'Geist Mono', 'Noto Sans Mono CJK JP', monospace` (see output-spec.md).
+
+**Width budget.** The per-character contract in the Korean section is the base: every full-width character costs 1em, every other character costs its face's Latin advance (about 0.60em sans), and marks cost nothing. Counting by script is the same trap — digits and symbols are the characters most often dropped. One fork addition for print-bound work: **multiply the summed width by a 1.15 safety factor** before adding padding and rounding up to a multiple of 4. Report diagrams are routinely shrunk to A4 text width (about 0.74x), and fallback-font metrics vary; the factor is what kept trial diagrams from overflowing.
+
+Rules that follow from Japanese metrics and A4 shrinkage:
+
+- **Floor of 12px.** Japanese goes muddy below 12px. Node names run 7–9 characters per line as a guide; a name over 10 characters may wrap to at most 2 lines (line-height 1.35–1.4) — business terms of 10–14 characters are normal. If it still doesn't fit, cut the name or widen the box — don't shrink the type.
+- **Sublabels stay technical.** Ports, protocols, field types, and URLs stay in `Geist Mono`; don't put Japanese prose in a sublabel. Where a sublabel slot must be read on paper, treat **10px as its floor**, not the table's 9px: at A4 text width 9px lands at roughly 6–7px effective.
+- **Corner tags go at 8px.** The small node-corner tags (INPUT / MAIN and the like) take the top of the eyebrow range, 8px: at A4 shrinkage 7px lands at roughly 5.2px effective and stops being readable.
+- **Arrow labels, eyebrows, and legend text switch register.** Those slots are 7–8px Geist Mono, uppercase and tracked, which Japanese has neither a face nor legibility for. A Japanese label in one of those slots becomes 12px sans at weight 500 with no tracking and no uppercase transform, and its mask rect grows to match (16px tall, width from the budget above). Latin labels in the same diagram keep the mono treatment; the switch is per label.
+- **Mind the node's bottom padding.** A node's last line sits at least 8px above its bottom edge. The width checks in `self_check.py` do not measure bottom padding, and at 2px the text reads as touching the border.
+
 ### Cyrillic labels
 
 Geist and Geist Mono ship Cyrillic (`cyrillic` and `cyrillic-ext` on Google Fonts), so names, sublabels, arrow labels, eyebrows, and legend text in Bulgarian, Russian, Ukrainian, or Serbian keep the Latin treatment: same faces, sizes, tracking, and uppercase. There is no register switch: Hangul and Han switch register because Geist Mono has no face for them, and Geist Mono does cover Cyrillic.
