@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeGraph は読み取りの中枢に、編集層とメモリ層を足して使う</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Serif:ital@0;1&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Serif+JP:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif; background: #f5f5f5; color: #2d3142; padding: 2.5rem 2rem; }
+  .frame { max-width: 1000px; margin: 0 auto; }
+  .eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 0.66rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: #4f5d75; margin-bottom: 0.5rem; }
+  h1 { font-family: 'Instrument Serif', 'Noto Serif', 'Noto Serif JP', serif; font-size: 1.75rem; font-weight: 400; line-height: 1.2; margin-bottom: 1.25rem; }
+  svg { width: 100%; display: block; }
+  .footer { border-top: 1px solid rgba(45,49,66,0.12); margin-top: 1rem; padding-top: 0.5rem; font-family: 'Geist Mono', ui-monospace, monospace; font-size: 9px; color: #5a6580; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="eyebrow">密度比べ C ・ ARCHITECTURE（詰めた版）</div>
+  <h1>CodeGraph は読み取りの中枢に、編集層とメモリ層を足して使う</h1>
+  <svg viewBox="0 0 920 560" role="img" aria-labelledby="density-c-title density-c-desc" xmlns="http://www.w3.org/2000/svg">
+    <title id="density-c-title">CodeGraph は読み取りの中枢に、編集層とメモリ層を足して使う</title>
+    <desc id="density-c-desc">CodeGraph編集層の全体構成。エージェントがMCP経由で中枢・編集層・メモリ層を使い、ソースコードとPostgreSQLに触れる。</desc>
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 0 L 10 5 L 0 10 z" fill="#4f5d75"/>
+      </marker>
+    </defs>
+    <path d="M 144 232 L 168 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 280 224 L 296 224 L 296 96 L 312 96" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 64 L 424 76" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 116 L 424 128" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 168 L 424 180" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 220 L 424 232" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 272 L 424 284" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 424 324 L 424 336" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 536 200 L 552 200 L 552 96 L 568 96" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 732 272 L 732 284" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 732 324 L 732 336" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <path d="M 732 376 L 732 388" fill="none" stroke="#4f5d75" stroke-width="1" marker-end="url(#arr)"/>
+    <rect x="24" y="208" width="120" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="36" y="230" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">AIエージェント</text><text x="36" y="246" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">opencode</text>
+    <rect x="168" y="208" width="112" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="180" y="230" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">MCP 入口</text><text x="180" y="246" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">tools</text>
+    <rect x="24" y="272" width="120" height="48" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="36" y="294" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">概要メモ</text><text x="36" y="310" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">onboarding</text>
+    <rect x="312" y="24" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="42" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">CodeGraph 索引</text><text x="324" y="58" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">index</text>
+    <rect x="312" y="76" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="94" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">解決</text><text x="324" y="110" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">resolve</text>
+    <rect x="312" y="128" width="224" height="40" rx="6" fill="rgba(191,69,32,0.08)" stroke="#bf4520" stroke-width="1.2"/><text x="324" y="146" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">assert 検証</text><text x="324" y="162" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">hash assert</text>
+    <rect x="312" y="180" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="198" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">置換</text><text x="324" y="214" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">replace</text>
+    <rect x="312" y="232" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="250" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">リネーム</text><text x="324" y="266" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">rename (multi-file)</text>
+    <rect x="312" y="284" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="302" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">再索引</text><text x="324" y="318" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">reindex</text>
+    <rect x="312" y="336" width="224" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="324" y="354" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">diff 返却</text><text x="324" y="370" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">return diff</text>
+    <rect x="568" y="76" width="328" height="40" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1"/><text x="580" y="94" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">ソースコード</text><text x="580" y="110" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">target files</text>
+    <rect x="568" y="128" width="328" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="580" y="146" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">読み取り・検索</text><text x="580" y="162" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">read / search</text>
+    <rect x="568" y="232" width="328" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="580" y="250" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">cognitive_memory</text><text x="580" y="266" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">MCP</text>
+    <rect x="568" y="284" width="328" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="580" y="302" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">rules</text><text x="580" y="318" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">memory: rules</text>
+    <rect x="568" y="336" width="328" height="40" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/><text x="580" y="354" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">code / doc insight</text><text x="580" y="370" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">memory: insights</text>
+    <rect x="568" y="388" width="328" height="40" rx="6" fill="#ececec" stroke="#2d3142" stroke-width="1"/><text x="580" y="406" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="600" fill="#2d3142">PostgreSQL</text><text x="580" y="422" font-family="'Geist Mono', ui-monospace, monospace" font-size="8" fill="#5a6580">pgvector</text>
+    <rect x="534" y="142" width="36" height="16" fill="#f5f5f5"/><text x="552" y="154" text-anchor="middle" font-family="'Geist', 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', system-ui, sans-serif" font-size="12" font-weight="500" fill="#4f5d75">書込</text>
+  </svg>
+  <div class="footer">C: 詰めた版。ノード16個、箱は小さく間隔も狭い。リネームとメモリ内訳まで1枚に入れた。</div>
+</div>
+</body>
+</html>

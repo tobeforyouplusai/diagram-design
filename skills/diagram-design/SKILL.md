@@ -206,7 +206,7 @@ Type-reference snippets write roles as placeholders: `{ink}`, `{ink @ 0.40}` for
 
 **Non-Latin labels** — extend the family: [Korean](references/style-guide.md#korean-labels), [Chinese](references/style-guide.md#traditional-chinese-labels), [Japanese](references/style-guide.md#japanese-labels), [Cyrillic](references/style-guide.md#cyrillic-labels).
 
-**Japanese report diagrams (fork addition)** — when the diagram is a Japanese-language report figure, read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type: it carries the report-specific type-selection table, spatial anchors, complexity and splitting rules, and the pre/post checklist that sit on top of this skill's rules. Where it and this skill disagree, this skill wins, except that §3's screen-standard density and complexity budget replaces §7 for screen-bound Japanese report figures (print/A4-bound figures revert to §7).
+**Japanese report diagrams (fork addition)** — when the diagram is a Japanese-language report figure, read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type: it carries the report-specific type-selection table, spatial anchors, pre-drawing layout scoring rules, complexity and splitting rules, and the 4-step verification workflow (including `scripts/score_layout.py`) that sit on top of this skill's rules. Where it and this skill disagree, this skill wins, except that §3's screen-standard density and complexity budget replaces §7 for screen-bound Japanese report figures (print/A4-bound figures revert to §7).
 
 **Mono is for technical content only** — never as a blanket "dev" font, and never JetBrains Mono.
 
