@@ -80,7 +80,7 @@ Roles: `paper`/`paper-2` page and container bg; `ink` primary text/stroke; `mute
 
 **Non-Latin labels** — extend the family: [Korean](references/style-guide.md#korean-labels), [Chinese](references/style-guide.md#traditional-chinese-labels), [Japanese](references/style-guide.md#japanese-labels), [Cyrillic](references/style-guide.md#cyrillic-labels).
 
-**Japanese report diagrams (fork)** — read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type (selection delta, anchors, layout scoring, and 4-step gate with `scripts/score_layout.py`). Its §3 screen-standard density and complexity budget replaces the §7 budget on screen (print/A4 reverts to §7); otherwise this skill wins.
+**Japanese report diagrams (fork)** — read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type (selection delta, anchors, layout scoring, and 4-step gate with `scripts/score_layout.py`). Its §3 screen-standard density and complexity budget replaces the §7 budget on screen — aim near 16 nodes and 18 arrows, not the §7 ceiling of 9 (print/A4 reverts to §7); otherwise this skill wins.
 
 ---
 
