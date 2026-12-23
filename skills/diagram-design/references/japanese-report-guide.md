@@ -70,6 +70,7 @@ Where this guide and the base skill disagree, the base skill wins — except for
 2. **Step 2 ハード制約ゲート（壊れの解消：0件必須）**: スキルディレクトリから `python3 scripts/self_check.py <file>` と `python3 scripts/verify_geometry.py <file>` を実行し、箱の重なり・はみ出し・接続違反を先にすべて 0件にする。
 3. **Step 3 ソフト配置ゲート（配置・密度の検算：最大2回）**: `python3 scripts/score_layout.py --with-geometry <file>` を実行する。
    - `N/A`（対象外図種）または `Green` なら修正せず Step 4 へ進む。
+   - 総合 90 以上なら `Yellow` でも合格として確定してよい（色は模範かどうかの目安であり、合否は 90 を実質の線とする）。残る助言が位置の微調整のみの場合は、その周で直して終わりにし、再採点のための組み替えはしない。
    - `Red` または `[P2]`（入口浮き・逆行・保存先散在）の助言が出た場合は、`維持` 行の良好な列を崩さずに構造を組み替え、Step 2 を再通過させる。
    - `[P3]` / `[P4]` のみの `Yellow` は間延び・過大箱・端ズレを1回整える（改善幅が3点未満、または幾何違反が生じる場合はそこで確定し深追いしない）。
 4. **Step 4 実寸プレビューと目視4点ゲート（仕上げ：撮り直し最大2回）**: `scripts/export_png.py`（無い環境では Node 版 Playwright の実寸スクリーンショットで代替し、その旨を明記）で画像を確認し、機械検査が拾わない次の4点を目視で確かめる:
