@@ -20,25 +20,26 @@ main へのマージは純也さんの判断待ち。
 
 ## 結果
 
-本文（frontmatter 除外）24,390 → 15,758 バイト（-8,632、約35%減）。
-上限までの余白は 8,242 バイト。本家のゲート側（`scripts/`）には
-一切触れていない。
+本文（frontmatter 除外）24,390 → 16,646 バイト（-7,744、約32%減）。
+上限までの余白は 7,354 バイト（初回試作 15,758 バイトから、クロスレビューで
+ゲート修復・導線強化・日本語段落の明確化により +888 バイト戻した）。
+本家のゲート側（`scripts/`）には一切触れていない。
 
 | 節 | 変更前 | 変更後 | 差 |
 |---|---:|---:|---:|
 | (preamble) | 867 | 820 | -47 |
-| 0. First-time setup | 2,092 | 1,330 | -762 |
+| 0. First-time setup | 2,092 | 1,495 | -597 |
 | 1. Philosophy | 629 | 329 | -300 |
-| 2. When to Use | 571 | 332 | -239 |
+| 2. When to Use | 571 | 401 | -170 |
 | 3. Selection | 3,133 | 2,774 | -359 |
-| 4. Universal Anti-patterns | 162 | 162 | 0 |
-| 5. Design System | 3,139 | 1,975 | -1,164 |
+| 4. Universal Anti-patterns | 162 | 185 | +23 |
+| 5. Design System | 3,139 | 2,126 | -1,013 |
 | 6. Core SVG Primitives | 1,468 | 1,238 | -230 |
-| 7. Layout & Spacing | 912 | 792 | -120 |
+| 7. Layout & Spacing | 912 | 806 | -106 |
 | 8. Summary Card Pattern | 111 | 111 | 0 |
 | 9. Pre-Output Checklist | 135 | 135 | 0 |
-| 10. Templates & Variants | 5,362 | 1,827 | -3,535 |
-| 11. Importing | 3,351 | 2,277 | -1,074 |
+| 10. Templates & Variants | 5,362 | 2,184 | -3,178 |
+| 11. Importing | 3,351 | 2,386 | -965 |
 | 12. Output | 2,235 | 1,433 | -802 |
 | 13. Reporting | 223 | 223 | 0 |
 
@@ -47,9 +48,11 @@ main へのマージは純也さんの判断待ち。
 ### 移したもの（削除ではない）
 
 - §10 のバリアント表・sketchy・terminal・対話型文書（interactive topology）の
-  全文 2,958 バイトを、`references/drawing-checklist.md` の新節
-  「## 10. Templates & Variants」へそのまま移した。SKILL.md §10 には
-  導線1行とテンプレートファイル一覧だけを残した。
+  全文を、`references/drawing-checklist.md` の新節「## 10. Templates & Variants」へ
+  移した（`references/` 配下に合わせて相対リンク 5 箇所を修正済み）。
+  SKILL.md §10 には「非既定バリアント・対話型文書を使う前に `#10-templates--variants`
+  を読む」という明示的なロード指示とテンプレートファイル一覧を残し、
+  §4 と §10 手順 4 からも `drawing-checklist.md §10` へ誘導する形にした。
   - 新規参照ファイルにしなかった理由：Claude スキル ZIP のファイル数上限
     （余白込み 185 件）に既に当たっており、1ファイル増やすと 186 件になる。
     drawing-checklist.md は元々 §4・§6〜§9 を写した参照なので、
@@ -60,9 +63,10 @@ main へのマージは純也さんの判断待ち。
 ### 参照側に既にあるため落としたもの
 
 - §11 手順1の形式別事情（Mermaid quadrant / sankey / classDiagram /
-  gitGraph の個別規則）：`references/import-mermaid.md` 側に同じ内容が
-  詳しく書かれているため、SKILL.md 側は抽出コマンドと
-  「形式別の規則は取り込み参照にある」の1文に縮めた。
+  gitGraph の詳細規則）：詳細は `references/import-mermaid.md` 側にあるため、
+  SKILL.md 側は抽出コマンドと、`verify-mermaid-import.py` が検査する最小限の
+  入口句（`gitGraph` → `references/type-git-graph.md`、`quadrantChart` /
+  `classDiagram` / `sankey-beta` と `do not rebalance`）の1文に縮めた。
 - §5 のセマンティックロール表：表を1行の列挙に変えた。値の正本は
   元々 `style-guide.md` で、表は早見表だった。
 - §12 のアクセシビリティ契約の列挙：長文版が
@@ -71,22 +75,30 @@ main へのマージは純也さんの判断待ち。
 
 ### 圧縮したもの（意味は保持）
 
-- §0 スタイルゲート：質問文の引用と分岐の説明を縮めた。
-  無人実行の分岐は、ゲートが検査する文面
-  （"Never ship it silently." 等）をそのまま残した。
-- §1 哲学・§2 使い分け：箇条書きを段落に畳んだ。密度 4/10 と
-  「9ノード超は2図」の判定は残した。
+- §0 スタイルゲート：質問文の引用と分岐の説明を縮めた。選択肢記号 `(a)`〜`(f)` は
+  無人実行の `Take (e)` と整合するよう残し、保存済みプロファイル（ヘッダあり）と
+  未保存カスタム（ヘッダなし、`Font source` 差分含む）の区別を維持した。
+  無人実行の分岐は、ゲートが検査する文面（"Never ship it silently." 等）を
+  そのまま残した。
+- §1 哲学・§2 使い分け：箇条書きを段落に畳んだ。密度 4/10、
+  「9ノード超は2図」、および属性比較（表）と構成変化（Architecture delta）の
+  対比は残した。
 - §3 選択：セマンティックパターンの対応表はそのまま残した
   （入口でパターンを選ばせる材料であり、参照へ移すと選ばれなくなる恐れがある）。
   周辺の説明と「描く前の確認」を圧縮した。
 - §5 デザインシステム：プレースホルダの列挙、書体の説明を圧縮。
-  日本語段落は最小修正ブランチと同じ短縮形にした。
+  日本語段落は「§3 の画面標準の密度と複雑さ予算が画面上では §7 の予算を置き換える
+  （紙・A4 は §7 へ戻る）」ことと、`scripts/score_layout.py` を含む4段階ゲートを
+  明示する短縮形とした（厳格バンドラのサポートファイル検出にも対応）。
 - §6 接続の絶対規則6つ：番号と数値は全て残し、文を短くした。
   本家 ADR 0004 でも常駐と決まっている部分。
-- §7 複雑さ予算の表：そのまま残した。周辺文だけ圧縮。
-- §10 作成手順：手順5・6（検査と描画確認）の説明を圧縮。
-  コマンド、欠陥の列挙、「欠陥を1つ名指しする」作法、
-  Playwright が無い場合の報告文は残した。
+- §7 複雑さ予算の表：そのまま残した。周辺文だけ圧縮（文字サイズは 4px グリッド
+  対象外である旨を維持）。
+- §10 作成手順：手順4で対話型文書は `drawing-checklist.md §10` 参照＋コントローラ
+  verbatim 保持を明示。手順5・6（検査と描画確認）の説明を圧縮しつつ、コマンド、
+  「PNG を開いて確認」「成果物と同ディレクトリに置かない」、欠陥の列挙、
+  「欠陥を1つ名指しする」「言い訳したくなる点は欠陥」の作法、Playwright が無い
+  場合の報告文は残した。
 - §11 取り込み：4つのダイヤルの表はそのまま残した
   （サイズ一覧はゲートの検査対象でもある）。
 - §12 出力・書き出し：書き出しは手動のみ、という規則と
@@ -101,20 +113,24 @@ main へのマージは純也さんの判断待ち。
   （drawing-checklist.md への §10 追記を除く）、テンプレート、
   日本語ガイド、score_layout.py。
 
-## ゲート確認（2026-12-23、このブランチで実行）
+## ゲート確認（2026-12-23、クロスレビュー修正後の作業ツリーで実行）
 
-- `verify-semantic-motion.py --markdown-only`：通過（本文 15,758 バイト）
+- `verify-semantic-motion.py --markdown-only`：通過（本文 16,646 バイト）
 - `verify-docs-sync.py`：通過
 - `test-verify-docs-sync.py`：通過
-  （§0 の文面をゲートの期待形に合わせた後）
 - `test-verify-semantic-motion.py`：通過
 - `test-install-scan.py`：通過
-- `build-claude-skill-zip.py --check`：**失敗するが、このブランチのせいではない**。
-  フォーク main の時点でも ZIP が 186 ファイルで、余白込み上限 185 件を
-  超えている（score_layout.py 追加分が効いていると見られる）。
-  最小修正ブランチでも同じ結果だった。別途の課題として残る。
-- 本家の全ゲート（`.maintainer-policy.json` の local_commands）は
-  回していない。上記は SKILL.md 変更に関係する範囲。
+- `verify-drawio-import.py` / `verify-mermaid-import.py` / `verify-excalidraw-import.py` / `verify-plantuml-import.py`：通過
+  （初回試作では `verify-mermaid-import.py` が `sankey-beta`・`do not rebalance`・
+  `quadrantChart`・`classDiagram`・`gitGraph` 句の欠落で落ちていたため §11 に最小限復元）
+- `verify-plugin-package.py --require-no-bump origin/main`：通過
+- `build-claude-skill-zip.py --check`：git index を検査するため、初回コミット時点では
+  (1) `drawing-checklist.md` §10 に移した際の相対リンク崩れ5件（`references/...`・
+  `assets/...` のままコピーされていた）と (2) フォーク main 由来のファイル数超過
+  （186 ファイル／余白込み上限 185 件、`score_layout.py` 追加分）の計6件で失敗していた。
+  (1) のリンク5件は作業ツリーで修正済み（ステージ後はファイル数超過のみが残る）。
+- 本家の全ゲート（`.maintainer-policy.json` の local_commands）のうち描画・図種個別
+  検証は未実行。上記は SKILL.md / drawing-checklist.md 変更に関係する範囲。
 
 ## リスクと未検証
 
@@ -134,7 +150,7 @@ main へのマージは純也さんの判断待ち。
 
 - 最小修正ブランチ（`anko/skill-cap-minimal`）は本家追随が楽だが、
   余白 42 バイトで、本家の次回追加で再び上限に当たる。
-- こちらは余白 8,242 バイトで当面は上限を気にしなくてよいが、
+- こちらは余白 7,354 バイトで当面は上限を気にしなくてよいが、
   本家マージのたびに §10・§11 周辺の手当てが要る。
 - 採用するなら、まず実走で振る舞いの差を見てからがよい。
   採用しない場合も、このメモと節ごとの対応表は、
