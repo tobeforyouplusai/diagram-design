@@ -364,7 +364,7 @@ The model already understood the content. What it was missing was taste, so I wr
 </tr>
 </table>
 
-Several types have named variants that share their reference: Line covers slopegraph, ridgeline, streamgraph and bump; Scatter covers bubble, beeswarm and box plot; Treemap covers marimekko; Dependency covers arc diagram.
+Several types have named variants that share their reference: Line covers slopegraph, ridgeline, streamgraph and bump; Scatter covers bubble, beeswarm and box plot; Treemap covers marimekko; Dependency covers arc diagram and problem investigation; Timeline covers route strip.
 
 Architecture can nest administrative bands and traffic boxes in one snapshot when the hierarchy itself is the claim: dashed rx=4 bands for billing and permissions, solid rx=8 boxes for networks, and managed services outside every subnet. See the [containment example](skills/diagram-design/assets/example-architecture-containment.html) and [type-architecture.md](skills/diagram-design/references/type-architecture.md).
 
@@ -468,9 +468,13 @@ cp skills/diagram-design/assets/template-full.html my-diagram.html   # editorial
 cp skills/diagram-design/assets/template-motion.html my-diagram.html # optional accessible motion
 ```
 
+### Interactive architecture and data-flow documents
+
+Ask the skill to “generate an interactive architecture document from this project” or “explore the connections between services”. Open the generated HTML locally. Focus or hover over a service to trace its incoming and outgoing links, then click or press Enter to pin it. Select a neighbor to continue tracing. Filter by connection type or press Escape to clear the selection. The full topology and service descriptions are available for print and offline reading. [Open the working example](skills/diagram-design/assets/template-explore.html).
+
 ### Semantic patterns and optional motion
 
-When behavior matters, the skill chooses a semantic pattern first and a visual type second. The nine routed patterns cover fan-in queues and bottlenecks, repeated stage slots, unstructured-input transformation, paired policy traces, secure paved roads, governance catalogs, compensating security layers, traceable block decomposition, and lifecycle phase maps. Each pattern defines its triggers, primitives, budget, anti-patterns, static fallback, and nearest visual type in [`semantic-patterns.md`](skills/diagram-design/references/semantic-patterns.md).
+When behavior matters, the skill chooses a semantic pattern first and a visual type second. The eleven routed patterns cover fan-in queues and bottlenecks, repeated stage slots, unstructured-input transformation, paired policy traces, secure paved roads, governance catalogs, compensating security layers, traceable block decomposition, lifecycle phase maps, problem-investigation decomposition, and route strips. Each pattern defines its triggers, primitives, budget, anti-patterns, static fallback, and nearest visual type in [`semantic-patterns.md`](skills/diagram-design/references/semantic-patterns.md).
 
 Motion is optional and does not create another visual type. [`animation.md`](skills/diagram-design/references/animation.md) defines `none`, `reveal`, `step`, and `loop` modes with a complete static first frame, deterministic timing, and controls when interaction is available. Reduced-motion output shows the complete static frame and hides/disables playback controls. Motion HTML uses the exact reviewed controller from `template-motion.html`; arbitrary or modified inline scripts, remote assets, CSS imports, and executable HTML attributes are rejected. The default is `none`: ordinary output remains static and script-free. [`example-policy-trace-animated.html`](skills/diagram-design/assets/example-policy-trace-animated.html) is the self-contained interactive example.
 
@@ -509,7 +513,7 @@ The point isn't conversion, it's **fitting the output to where it's going**. Sam
 |---|---|---|
 | **Format** | `html` · `svg` · `png` · `html+png` | The deliverable. SVG for Figma, PNG for slides, HTML for the web. |
 | **Size** | `doc-inline` · `doc-wide` · `slide-16x9` · `slide-4x3` · `social-og` · `social-square` · `print-a4-landscape` · `print-a3-landscape` · `print-letter-landscape` · `fit` | The `viewBox` **and the type ramp**: a projected slide gets 16px node names, not 12px. |
-| **Detail** | `faithful` (≤24 nodes, zoned) · `balanced` (≤12) · `simplified` (≤7) | How much of the source survives, via a fixed degrade ladder: decorations, then duplicates, then leaf clusters, then infrastructure. |
+| **Detail** | `faithful` (≤24 nodes, zoned) · `balanced` (≤9) · `simplified` (≤7) | How much of the source survives, via a fixed degrade ladder: decorations, then duplicates, then leaf clusters, then infrastructure. |
 | **Audience** | `engineer` · `mixed` · `executive` | The *wording*, not the count. `Auth Service / JWT · RS256 · :8443` → `Auth Service / token check` → `Sign-in`. |
 
 Every import ends with a **fidelity ledger** listing what got merged, collapsed, or dropped. You know the source; you'd notice anyway.
@@ -587,7 +591,7 @@ Or just ask in natural language:
 "Save my-diagram.html as PNG."
 ```
 
-- **SVG** extracts the `<svg>` node and injects Google Fonts so it renders standalone in browsers, Figma, and Illustrator. Animation bindings follow namespaced keyframes even when property names use CSS escapes. Pass `--system-fonts` to skip the font import for offline use.
+- **SVG** extracts the `<svg>` node and injects Google Fonts so it renders standalone in browsers, Figma, and Illustrator. If the root has neither `width` nor `height`, the export uses the `viewBox` dimensions so desktop viewers can zoom the diagram. Animation bindings follow namespaced keyframes even when property names use CSS escapes. Pass `--system-fonts` to skip the font import for offline use.
 - **PNG** rasterizes the diagram via Playwright at 2× by default. One-time setup: `pip install playwright && playwright install chromium`.
 
 Both formats are diagram-only: editorial cards and headers from `-full` variants aren't included. For a screenshot of the full editorial layout, use your browser's print-to-PDF or full-page screenshot. See [`skills/diagram-design/references/export.md`](skills/diagram-design/references/export.md) for the full procedure.
@@ -600,7 +604,7 @@ For motion-enabled HTML, export the explicit final state: open `?motion=static`,
 ## What this skill accesses
 
 
-- **Shell:** The skill runs its bundled Python scripts locally for diagram self-checks, geometry verification, import extraction, rendering, export, and issue-report drafting. Its MCP server runs on the user's computer over standard input/output and operates on an existing diagram file; it does not create the diagram. The issue-report helper can use the GitHub CLI (`gh`) to search existing issues for duplicates while drafting a report, if `gh` is installed and authenticated; this sends keywords from the scrubbed report title to GitHub. The `--submit` option controls whether a new issue is created. If `gh` is unavailable or unauthenticated, the helper prints a prefilled GitHub link. Before submitting, it scrubs paths and sensitive-looking values from the report.
+- **Shell:** The skill runs its bundled Python scripts locally for diagram self-checks, geometry verification, import extraction, rendering, export, and issue-report drafting. Its MCP server runs on the user's computer over standard input/output and operates on an existing diagram file; it does not create the diagram. The issue-report helper can use the GitHub CLI (`gh`) to search existing issues for duplicates only with `--check-duplicates`, if `gh` is installed and authenticated; this sends keywords from the scrubbed report title to GitHub. Show the draft and obtain approval before using `--submit` to create a public issue. If `gh` is unavailable or unauthenticated, the helper prints a prefilled GitHub link. Before submitting, it scrubs paths and sensitive-looking values from the report.
 
 - **Browser:** Visual previews and PNG/PDF exports open the local diagram HTML in Chromium through Playwright. A preview is written to a temporary folder; requested exports are written beside the source HTML. The page may load the Google Fonts stylesheet linked by the diagram (or no external font resource when system fonts are used). Website-based brand onboarding can use `agent-browser` or `fetch` to inspect an external URL, but the skill requires the user's explicit confirmation before contacting that URL; fetched page content is treated as untrusted data.
 - **Files:** The skill reads the diagram and source files needed for the requested task. Checks and SVG export read the source diagram; rendering writes a temporary preview; requested SVG, PNG, or PDF exports are written beside the source HTML. Brand onboarding can update `references/style-guide.md`; profile commands can read and save profiles under `~/.diagram-design/profiles/`; and a project can contain a `.diagram-design` marker selecting a profile. The MCP server reads only `.html` and `.htm` diagram files and writes exports only beside their source.
@@ -613,7 +617,7 @@ The skill ships a small MCP server, so an app that speaks MCP can check and expo
 |---|---|
 | `check` | Runs `self_check.py` and `verify_geometry.py` on a diagram file and returns every problem. Each one names the parts by their labels, gives the overlap or distance in px, and says what to move where. |
 | `render` | Returns a PNG preview of the diagram so the agent can look at it. Writes only to a temporary folder. |
-| `export` | Writes `<name>.svg`, `<name>.png` or `<name>.pdf` next to the HTML file. |
+| `export` | Writes `<name>.svg`, `<name>.png` or `<name>.pdf` next to the HTML file. Writes nothing while `check` reports a problem. |
 
 `render`, and `export` to PNG or PDF, need Playwright: `pip install playwright && playwright install chromium`. `check` and SVG export work without it. The server reads only `.html` files, and `export` writes only beside its source.
 
@@ -689,6 +693,9 @@ diagram-design/
 │       │   ├── onboarding.md         # the URL-to-tokens flow
 │       │   ├── profiles.md           # named client profiles + project markers
 │       │   ├── doctor.md             # environment diagnostics
+│       │   ├── visual-type-guide.md  # the type selection table
+│       │   ├── drawing-checklist.md  # anti-patterns + pre-output taste gate
+│       │   ├── reporting.md          # how to draft a skill issue
 │       │   ├── import-drawio.md      # draw.io redraw procedure
 │       │   ├── import-mermaid.md     # Mermaid redraw procedure
 │       │   ├── import-excalidraw.md  # Excalidraw redraw procedure
@@ -826,7 +833,7 @@ At startup, the agent sees only the skill name and description. When a request m
 | "Redraw this Mermaid block for my deck" | `SKILL.md` + `references/import-mermaid.md` + `references/output-spec.md` + the chosen type's reference |
 | "Redraw this Excalidraw sketch for my deck" | `SKILL.md` + `references/import-excalidraw.md` + `references/output-spec.md` + the chosen type's reference |
 | "Redraw this PlantUML sequence for my deck" | `SKILL.md` + `references/import-plantuml.md` + `references/output-spec.md` + the chosen type's reference |
-| Routine static diagram-making (any visual type) | `SKILL.md` + that one type's reference, plus `references/primitives-core.md` or `references/layout-budget.md` only when it needs exact markup or a per-type budget row |
+| Routine static diagram-making (any visual type) | `SKILL.md` + `references/visual-type-guide.md` + `references/drawing-checklist.md` + that one type's reference, plus `references/primitives-core.md` or `references/layout-budget.md` only when it needs exact markup or a per-type budget row |
 
 No matter how many types exist, the agent only reads the one you need. Add a new type tomorrow and nothing else changes.
 
@@ -834,7 +841,7 @@ No matter how many types exist, the agent only reads the one you need. Add a new
 
 ## It's working if…
 
-- A routine request ("make me a flowchart") loads `SKILL.md`, exactly one type reference, and at most the two core references (`primitives-core.md`, `layout-budget.md`), and nothing else.
+- A routine request ("make me a flowchart") loads `SKILL.md`, the type guide, the drawing checklist, exactly one type reference, and at most the two core references (`primitives-core.md`, `layout-budget.md`), and nothing else.
 - Before drawing, the agent states the chosen type, pattern, size, and planned cuts, then renders.
 - The output is one `.html` file that opens double-clicked, offline, with no network requests beyond Google Fonts, and none at all with system fonts.
 - Screen readers announce the diagram's title and description; `prefers-reduced-motion` shows the complete static frame.

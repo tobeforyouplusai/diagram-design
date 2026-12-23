@@ -39,13 +39,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import io
 import re
 import stat
-import subprocess
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
+
+sys.dont_write_bytecode = True
+
+from git_index import index_entries, read_blobs as _read_blobs, run_git  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILL_PREFIX = "skills/diagram-design/"
@@ -55,7 +57,7 @@ OUTPUT_NAME = "diagram-design-claude-skill.zip"
 # checked 2026-11-19 (Agent Skills overview, skills-guide, "How to create
 # custom skills") do not state this number.
 HOST_FILE_LIMIT = 200
-FILE_COUNT_MARGIN = 20
+FILE_COUNT_MARGIN = 15
 MAX_FILES = HOST_FILE_LIMIT - FILE_COUNT_MARGIN
 
 # Skills API / Agent Skills authoring docs: uncompressed upload under 30 MiB.
@@ -79,68 +81,16 @@ MARKDOWN_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 FRONTMATTER = re.compile(r"\A---\r?\n(.*?)\r?\n---(?:\r?\n|\Z)", re.DOTALL)
 FRONTMATTER_FIELD = re.compile(r"^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$")
 BLOCK_SCALAR = re.compile(r"^([|>])(?:([+-])([1-9])?|([1-9])?([+-])?)?\s*(?:#.*)?$")
+QUOTED_SCALAR = re.compile(r"""('(?:[^']|'')*'|"(?:[^"\\]|\\.)*")(?:[ \t]+#.*)?""")
 UNPARSED = "\0unparsed"
 
 
 def git(root: Path, *args: str, data: bytes | None = None) -> bytes:
-    result = subprocess.run(
-        ["git", "--literal-pathspecs", "-C", str(root), *args],
-        input=data,
-        capture_output=True,
-    )
-    if result.returncode != 0:
-        raise SystemExit(
-            f"build-claude-skill-zip: git {' '.join(args)} failed: "
-            f"{result.stderr.decode('utf-8', 'replace').strip()}"
-        )
-    return result.stdout
-
-
-def index_entries(root: Path, pathspecs: list[str], errors: list[str]) -> dict[str, str]:
-    """Map each staged path under *pathspecs* to its blob id in the index."""
-    raw = git(root, "ls-files", "-s", "-z", "--", *pathspecs)
-    entries: dict[str, str] = {}
-    unmerged: set[str] = set()
-    for record in raw.split(b"\0"):
-        if not record:
-            continue
-        meta, path_bytes = record.split(b"\t", 1)
-        mode, blob, stage = meta.split()
-        path = path_bytes.decode("utf-8")
-        if stage != b"0":
-            unmerged.add(path)
-            continue
-        if mode == b"160000":  # submodule, not a file
-            continue
-        if mode == b"120000":  # a symlink's blob is its target path, not content
-            errors.append(f"{path} is a symlink; commit the file itself")
-            continue
-        entries[path] = blob.decode("ascii")
-    for path in sorted(unmerged):
-        errors.append(f"{path} has an unresolved merge conflict in the index")
-    pending = git(root, "diff", "--name-only", "-z", "--diff-filter=A", "--", *pathspecs)
-    for path_bytes in pending.split(b"\0"):
-        if path_bytes:
-            path = path_bytes.decode("utf-8")
-            entries.pop(path, None)
-            errors.append(f"{path} is intent-to-add with no staged content; stage it or remove it")
-    return entries
+    return run_git("build-claude-skill-zip", root, *args, data=data)
 
 
 def read_blobs(root: Path, blobs: list[str]) -> list[bytes]:
-    """Read blob contents in one `git cat-file --batch` round-trip."""
-    if not blobs:
-        return []
-    stream = io.BytesIO(git(root, "cat-file", "--batch", data="\n".join(blobs).encode() + b"\n"))
-    contents = []
-    for blob in blobs:
-        header = stream.readline().split()
-        if len(header) != 3 or header[0].decode() != blob:
-            raise SystemExit(f"build-claude-skill-zip: could not read blob {blob}")
-        size = int(header[2])
-        contents.append(stream.read(size))
-        stream.read(1)  # trailing newline
-    return contents
+    return _read_blobs(git, "build-claude-skill-zip", root, blobs)
 
 
 def is_gallery_or_ci_variant(name: str) -> bool:
@@ -230,6 +180,25 @@ def fold_block(lines: list[str]) -> str:
     return out
 
 
+def strip_plain_comment(line: str) -> str:
+    """In a plain YAML scalar, only a separated hash starts a comment."""
+    return re.split(r"(?:^|[ \t])#", line, maxsplit=1)[0].strip()
+
+
+def decode_yaml_escape(match: re.Match[str]) -> str:
+    escape = match.group(1)
+    if len(escape) > 1:
+        code = int(escape[1:], 16)
+        if 0xD800 <= code <= 0xDFFF or code > 0x10FFFF:
+            raise ValueError("invalid Unicode scalar")
+        return chr(code)
+    return {
+        "0": "\0", "a": "\a", "b": "\b", "t": "\t", "\t": "\t", "n": "\n",
+        "v": "\v", "f": "\f", "r": "\r", "e": "\x1b", " ": " ", '"': '"',
+        "/": "/", "\\": "\\", "N": "\x85", "_": "\xa0", "L": "\u2028", "P": "\u2029",
+    }[escape]
+
+
 def parse_frontmatter(text: str) -> dict[str, str]:
     """Read top-level scalar fields from YAML frontmatter without a YAML library.
 
@@ -283,14 +252,30 @@ def parse_frontmatter(text: str) -> dict[str, str]:
                 value += "\n"
             fields[key] = value
             continue
-        if value[:1] in "|>&*!{[" or (value[:1] in "\"'" and body):
+        body = [line for line in body if not line.lstrip().startswith("#")]
+        if value.startswith(("'", '"')):
+            quoted = QUOTED_SCALAR.fullmatch(value)
+            if not quoted or body:
+                fields[key] = UNPARSED
+            elif value.startswith("'"):
+                fields[key] = quoted.group(1)[1:-1].replace("''", "'")
+            else:
+                try:
+                    fields[key] = re.sub(
+                        r"\\(x[\da-fA-F]{2}|u[\da-fA-F]{4}|U[\da-fA-F]{8}|.)",
+                        decode_yaml_escape, quoted.group(1)[1:-1], flags=re.ASCII,
+                    )
+                except (KeyError, ValueError):
+                    fields[key] = UNPARSED
+            continue
+        value = strip_plain_comment(value)
+        if not value:
+            fields[key] = UNPARSED if any(line.strip() for line in body) else ""
+            continue
+        if value[0] in "|>&*!{[":
             fields[key] = UNPARSED
             continue
-        if body:
-            value = fold_block([value] + [line.strip() for line in body])
-        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
-            value = value[1:-1]
-        fields[key] = value
+        fields[key] = fold_block([value] + [strip_plain_comment(line) for line in body])
     return fields
 
 
@@ -360,7 +345,7 @@ def main() -> int:
 
     errors: list[str] = []
     skill_md = SKILL_PREFIX + "SKILL.md"
-    tracked = index_entries(root, [SKILL_PREFIX], errors)
+    tracked = index_entries(git, root, [SKILL_PREFIX], errors)
     if skill_md not in tracked:
         return fail(errors + [f"{skill_md} is not staged under {root}"])
 

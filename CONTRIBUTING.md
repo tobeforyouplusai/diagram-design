@@ -52,6 +52,7 @@ Every validation gate below must pass before a PR is ready. They also run automa
 | Requirement traceability IDs, typed links, and explicit gaps | `python3 scripts/verify-requirement-traceability.py --all && python3 scripts/test-verify-requirement-traceability.py` |
 | Event modeling stage order, role IDs, and typed link endpoints | `python3 scripts/verify-event-modeling.py --all && python3 scripts/test-verify-event-modeling.py` |
 | Packet bit ruler, field widths, absolute offsets, and visible ranges | `python3 scripts/verify-packet-structure.py --all && python3 scripts/test-verify-packet-structure.py` |
+| Problem-investigation IDs, dependency endpoints, convergence, acyclic order and one focal integration question | `python3 scripts/verify-problem-investigation.py --all && python3 scripts/test-verify-problem-investigation.py` |
 | Procedure chart examples are what the builder produces | `python3 scripts/build-procedure-chart-examples.py --check` |
 | Procedure chart symbols, block and connector registry links, geometry, charted time, and legend meanings | `python3 scripts/verify-procedure-chart.py --all && python3 scripts/test-verify-procedure-chart.py` |
 | A single file, e.g. a new example | `python3 scripts/lint-skin.py skills/diagram-design/assets/example-my-type.html` |
@@ -60,7 +61,7 @@ Every validation gate below must pass before a PR is ready. They also run automa
 | Sequence-oauth verifier behaves (pass + adversarial cases) | `python3 scripts/test-verify-sequence-oauth.py` |
 | draw.io import path (real extractor vs fixtures + docs sync) | `python3 scripts/verify-drawio-import.py && python3 scripts/test-verify-drawio-import.py` |
 | Mermaid import path (grammars, adversarial input, caps, docs sync) | `python3 scripts/verify-mermaid-import.py` |
-| Excalidraw import path (scenes, adversarial input, caps, docs sync) | `python3 scripts/verify-excalidraw-import.py && python3 scripts/test-verify-excalidraw-import.py` |
+| Excalidraw import path (scenes, adversarial input, caps, docs sync) | `python3 scripts/verify-excalidraw-import.py && python3 scripts/test-verify-excalidraw-import.py && python3 scripts/test-excalidraw-extract.py` |
 | PlantUML import path (sequence/class, adversarial input, caps, docs sync) | `python3 scripts/verify-plantuml-import.py && python3 scripts/test-verify-plantuml-import.py` |
 | Optional motion contract (fallbacks, controls, budgets, determinism) | `python3 scripts/test-verify-motion.py` |
 | Doctor diagnostics contract (env checks, script presence, routing wiring) | `python3 scripts/verify-doctor.py` |
@@ -80,10 +81,12 @@ Every validation gate below must pass before a PR is ready. They also run automa
 | Architecture delta checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-architecture-delta.py` |
 | Architecture containment IDs, parents, geometry, PaaS placement, and peerings | `python3 scripts/verify-architecture-containment.py --all` |
 | Architecture containment checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-architecture-containment.py` |
-| Exploded examples are what the builder produces | `python3 scripts/build-exploded-examples.py --check` |
+| Route strip scale, breaks, bands and markers | `python3 scripts/verify-route-strip.py --all` |
+| Route strip checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-route-strip.py` |
+| Exploded examples are what the builder produces, and its leader, label-collision, gap-raise and `--check` guards fire | `python3 scripts/build-exploded-examples.py --check && python3 scripts/test-build-exploded-examples.py` |
 | Exploded axonometric silhouettes match their declared boxes, gaps are equal, and labels sit in one clear column | `python3 scripts/verify-exploded.py --all` |
 | Exploded axonometric checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-exploded.py` |
-| Axonometric plan examples are what the builder produces | `python3 scripts/build-axonometric-plan-examples.py --check` |
+| Axonometric plan examples are what the builder produces, and its depth-sort, phase-order and `--check` guards fire | `python3 scripts/build-axonometric-plan-examples.py --check && python3 scripts/test-build-axonometric-plan-examples.py` |
 | Axonometric plan boxes match their declared footprints, paint back to front, never overlap, and carry one clear tag each | `python3 scripts/verify-axonometric-plan.py --all` |
 | Axonometric plan checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-axonometric-plan.py` |
 | SBGN maps are bipartite, compartment-contained, and under the Bruno ceiling | `python3 scripts/verify-sbgn.py --all` |
@@ -128,7 +131,7 @@ Every validation gate below must pass before a PR is ready. They also run automa
 | Skin-polarity checker behaves (pass + adversarial cases) | `python3 scripts/test-verify-skin-polarity.py` |
 | Generated icon assets are up to date (`icons.html`, `primitive-icons.md`) | `python3 scripts/build-icons.py` then `git diff --exit-code` on the two generated files |
 
-The semantic-pattern gate also caps `skills/diagram-design/SKILL.md` at 40,000 bytes so the installed skill remains practical to load. If that gate fails, reduce duplication or move detail into a routed reference; do not remove routing vocabulary from frontmatter. SKILL.md is a router: SVG markup and the long form of the connector rules live in `references/primitives-core.md`, and the 4px grid table, per-type complexity budget rows, page layout, and summary cards live in `references/layout-budget.md` (ADR 0004, 2026-09-27 amendment). A new type's budget row goes in `layout-budget.md`, not SKILL.md.
+The semantic-pattern gate also caps the body of `skills/diagram-design/SKILL.md` (frontmatter excluded) at 24,000 bytes so the installed skill remains practical to load. If that gate fails, reduce duplication or move detail into a routed reference; do not remove routing vocabulary from frontmatter. SKILL.md is a router: SVG markup and the long form of the connector rules live in `references/primitives-core.md`, and the 4px grid table, per-type complexity budget rows, page layout, and summary cards live in `references/layout-budget.md` (ADR 0004, 2026-09-27 amendment). The selection table lives in `references/visual-type-guide.md`. A new type's budget row goes in `layout-budget.md`, not SKILL.md.
 
 ### Keep diagram claims checked
 
@@ -181,6 +184,8 @@ python3 scripts/test-plugin-package.py \
   && python3 scripts/verify-unit-grid.py --all \
   && python3 scripts/verify-packet-structure.py --all \
   && python3 scripts/test-verify-packet-structure.py \
+  && python3 scripts/verify-problem-investigation.py --all \
+  && python3 scripts/test-verify-problem-investigation.py \
   && python3 scripts/test-verify-polar.py \
   && python3 scripts/verify-polar.py \
   && python3 scripts/test-verify-heatmap.py \
@@ -193,6 +198,7 @@ python3 scripts/test-plugin-package.py \
   && python3 scripts/verify-mermaid-import.py \
   && python3 scripts/verify-excalidraw-import.py \
   && python3 scripts/test-verify-excalidraw-import.py \
+  && python3 scripts/test-excalidraw-extract.py \
   && python3 scripts/verify-plantuml-import.py \
   && python3 scripts/test-verify-plantuml-import.py \
   && python3 scripts/test-verify-motion.py \
@@ -215,10 +221,14 @@ python3 scripts/test-plugin-package.py \
   && python3 scripts/test-verify-architecture-delta.py \
   && python3 scripts/verify-architecture-containment.py --all \
   && python3 scripts/test-verify-architecture-containment.py \
+  && python3 scripts/verify-route-strip.py --all \
+  && python3 scripts/test-verify-route-strip.py \
   && python3 scripts/build-exploded-examples.py --check \
+  && python3 scripts/test-build-exploded-examples.py \
   && python3 scripts/verify-exploded.py --all \
   && python3 scripts/test-verify-exploded.py \
   && python3 scripts/build-axonometric-plan-examples.py --check \
+  && python3 scripts/test-build-axonometric-plan-examples.py \
   && python3 scripts/verify-axonometric-plan.py --all \
   && python3 scripts/test-verify-axonometric-plan.py \
   && python3 scripts/verify-sbgn.py --all \
@@ -289,6 +299,7 @@ python3 scripts/test-plugin-package.py \
 - **`verify-geometry.py`:** a label mask overlaps a node declared later in the document, so the node fill clips the label at render time. Move the label to a free segment of its connector — keep the 6–10px gap from the stroke required by SKILL.md §6, and do not shrink the mask to sneak under the check. It also fails an arrowed connector with a diagonal straight segment, a segment lying on a node's border, an endpoint within 8px of a node corner, a port closer to another on the same edge than rule 4 allows (12px, or 8px on an edge under 48px), a straight run stacked on another connector, or path data it cannot parse. Reroute the connector so it leaves each box perpendicular to the edge it starts on, from its own port; do not drop the marker or the node stroke to get past the check.
 - **`verify-architecture-delta.py`:** a stable ID, snapshot membership, status, signature, position, endpoint, or ledger target disagrees with the declared migration. Follow `type-architecture-delta.md`: record every changed object in the center ledger, retain unchanged positions on matching grids, and distinguish CHANGED, MOVED, and REWIRED by what actually differs. Fix the diagram and metadata together; never suppress the ledger entry to hide an unaccounted change.
 - **`verify-architecture-containment.py`:** a nested Architecture figure with `data-grammar="architecture-containment"` has a duplicate ID, an unresolved or cyclic parent, a child drawn outside its declared parent, an admin band that is not a dashed rx=4 rectangle, a traffic box that is not a solid rx=8 rectangle, a managed PaaS box sitting inside a traffic scope, an endpoint that is not inside one, a peering that does not join two traffic scopes, mixed sibling axes, or off-grid bounds. Follow `type-architecture.md` Containment: keep administrative and traffic shapes distinct, put managed services in the admin band that owns them, and put only the private endpoint in the subnet.
+- **`verify-route-strip.py`** checks the distance axis, omissions, spans and markers. Recompute coordinates from cumulative metres before snapping to the grid. Run `python3 scripts/test-verify-route-strip.py` to check the failing rule against its fixtures.
 - **`verify-exploded.py`:** a part's silhouette is off the projection of the box it declares, a level sits at two heights, the gaps differ or fall under max(0.5 x top-face height, 3 x part thickness), a leader bends, starts off its part, or crosses another part, labels crowd or leave the column, or an animated lift disagrees with the geometry. Change the model in `scripts/build-exploded-examples.py` and rebuild; never nudge a drawn coordinate, and never shrink a gap to fit the canvas.
 - **`verify-axonometric-plan.py`:** a box's silhouette is off the projection of its declared footprint, a box stands outside the plate, floats above it, or shares floor with another, a box is painted after one in front of it, or a tag is off its plan point, stands on a room or roof it does not name, overlaps another tag, runs past two words, or is missing or doubled for a room or building. Change the plan in `scripts/build-axonometric-plan-examples.py` and rebuild; move a tag to open floor rather than shrinking it.
 - **`verify-sbgn.py`:** a species-to-species or process-to-process arc, an arc with a missing or unknown `data-kind`, a drawn connector with no arc declaration outside the `data-role="legend"` group, two arcs that cross without a hop, overlap, or meet mid-stroke, a glyph moved by a `transform` attribute, positional inline style, or a stylesheet rule that can reach it, a missing compartment, an unresolved endpoint, a glyph off the 4px grid, or a map over the Bruno ceiling (7 macromolecules, 6 processes, 1 compartment, 2 source/sink, 16 arcs). Follow `type-sbgn.md`: keep the bipartite species/process grammar, draw the compartment as a glyph, and split a larger map. Fix the diagram and metadata together; never drop a process node to hide a species–species shortcut.
@@ -381,6 +392,8 @@ New examples should be added to the gallery (`assets/index.html`) so they stay b
 
 Motion is opt-in. Start from `skills/diagram-design/assets/template-motion.html`, follow `references/animation.md`, and run `python3 scripts/verify-motion.py <file>` plus `python3 scripts/test-verify-motion.py`. A motion file must preserve complete no-JavaScript, reduced-motion, print, screenshot, and export states. Keep the controller byte-for-byte identical to the template; changes require updating the canonical template, example, documentation, and adversarial tests together.
 
+Interactive topology documents also require exactly one in-root `data-detail` entry per node, with a readable description (the service name alone is insufficient). Keep exactly one in-root `data-status` element with `role="status"`, `data-explore-ui`, and nonempty `data-overview` and `data-none` announcements. Both the installed self-check and `verify-motion.py` enforce this contract.
+
 ## Design decisions (ADRs)
 
 Settled policies live as short records in `docs/adr/` — one pinned motion controller, semantic patterns never expanding the visual-type taxonomy, the reveal-only autoplay rule, the SKILL.md byte cap with its trigger-rich description requirement, geometric label placement being verified rather than reviewed, and plugin versions being bumped on `main` after merge rather than in PRs. Read the relevant ADR before proposing a change that touches one; when a PR settles a new policy, add an ADR in the same PR.
@@ -388,7 +401,7 @@ Settled policies live as short records in `docs/adr/` — one pinned motion cont
 ## Adding a new diagram type
 
 1. Write `skills/diagram-design/references/type-<name>.md` — layout conventions, anti-patterns, and a worked pattern for that type. Mirror an existing reference's structure.
-2. Add the row to the selection table in `skills/diagram-design/SKILL.md` §3 **and** the type's name to the frontmatter `description` and the Codex `interface.longDescription` in `.codex-plugin/plugin.json`. `verify-docs-sync.py` fails if either loses or lacks a type's lexical hook.
+2. Add the row to the selection table in `skills/diagram-design/references/visual-type-guide.md` **and** the type's name to the frontmatter `description` and the Codex `interface.longDescription` in `.codex-plugin/plugin.json`. `verify-docs-sync.py` fails if either loses or lacks a type's lexical hook.
 3. Add the three example variants (see above) and register them in the gallery (`assets/index.html`) with the next type number; extra examples of an existing type go directly after it as lettered variants (`data-parent-type`, eyebrow `04a`). `verify-docs-sync.py` fails on any shipped example the gallery can't reach and on any numbered tab without a matching `type-*.md`.
 4. Run the full gate suite — new examples are linted automatically by `--all`.
 5. After merge, the maintainer updates the GitHub About description, Cathryn's profile README, and diagramdesign.dev to the new count, then checks the live pages. Contributors do not need write access to those surfaces.
