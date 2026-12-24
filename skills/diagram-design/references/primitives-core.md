@@ -134,7 +134,7 @@ Expand SVG `viewBox` height by ~60px.
 
 ## Accessible SVG contract
 
-SKILL.md §12 lists these six points one line each; this is the long form.
+Routed from SKILL.md §12; this is the full six-point contract.
 
 Every diagram is an accessible figure by default:
 

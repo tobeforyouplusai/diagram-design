@@ -37,15 +37,7 @@ Exact markup (background, dotted paper, markers, node box, arrow label, legend) 
 - **Arrows:** `muted` by default, `accent` for the headline path, `link` for HTTP/API and external calls, dashed `5,4` for optional, passive, return, or async. Draw arrows before boxes so lines sit behind nodes.
 - **Node box:** an opaque paper mask rect, then the styled box at `rx=6`, a rectangular type tag at `rx=2` (not a pill), the name in Geist 600, and a Geist Mono sublabel.
 
-The six mandatory connector rules are in `SKILL.md` §6; their long form is in [primitives-core.md § Mandatory connector rules](primitives-core.md#mandatory-connector-rules).
-
----
-
-## 7. Layout & Spacing
-
-Structural geometry sits on a 4px grid: node origins, widths, heights, gaps, and padding divide by 4. Type sizes follow the role ramp in [output-spec.md](output-spec.md), not the grid. Allowed values, the off-grid exceptions, and page layout: [`references/layout-budget.md`](layout-budget.md).
-
-The universal complexity limits are in `SKILL.md` §7; per-type rows are in [layout-budget.md § Complexity budget](layout-budget.md#complexity-budget-per-diagram).
+Long-form connector rules: [primitives-core.md § Mandatory connector rules](primitives-core.md#mandatory-connector-rules). Grid values, exceptions, and per-type budgets: [layout-budget.md](layout-budget.md).
 
 ---
 
@@ -113,6 +105,6 @@ Every diagram ships in three variants (see `assets/`):
 
 **Terminal variant** (optional, replaces any of the above): CLI-window chrome for dev-tool posts. Start from `assets/template-terminal.html` and follow [primitive-terminal.md](primitive-terminal.md); examples are named `example-<type>-terminal.html`. Not brand-tokenized, so skip it for onboarded output.
 
-**Interactive document** (Architecture or Data flow, on request). For “interactive topology” or “explore connections”, start with [the exploration template](../assets/template-explore.html). It is a complete single-file example. Keep its controller verbatim. Preserve the template’s light/dark theme switch and readable print palette when applying a project skin. Size each node for its longest rendered label plus icon and side padding. Use its rounded shape for keyboard focus and check narrow screens with the longest real names. Map role icons to component functions and match each filter’s color and line pattern to its connectors. Group runtime boundaries only when the source supports them. Use one `data-explore-root` containing one graph. Give each service group a unique `data-node` key; wrap each arrow and its label in one group with `data-from`, `data-to`, and `data-kind`. The endpoints must match node keys and every kind must have a labeled filter. Copy the template's filter, status, reset, and service-detail markup and adapt their labels to the reader's language. Keep details visible in the document and use only relationships established by the source. When generating from a project folder, derive nodes and links from the supplied code and documentation and omit secrets and environment files. Check hover, keyboard focus, pinning, following a neighbor, clearing the selection, and filtering. With JavaScript disabled or in print, verify that the complete graph and details remain readable.
+**Interactive document** (Architecture or Data flow, on request, e.g. “interactive topology” / “explore connections”): start from [the exploration template](../assets/template-explore.html) and keep its controller verbatim. Preserve its light/dark switch and print palette when skinning. Size nodes for the longest rendered label + icon + side padding; use the rounded shape for keyboard focus and check narrow screens with real names. Map role icons to component functions, match each filter's color and line pattern to its connectors, and group runtime boundaries only when source-backed. Use one `data-explore-root` with one graph: unique `data-node` per service group, and one group per arrow+label with `data-from`, `data-to`, and `data-kind` matching node keys and a labeled filter. Copy and localize the template's filter, status, reset, and service-detail markup; keep details visible using only source-established relationships (when scanning a project folder, omit secrets and env files). Verify hover, keyboard focus, pinning, neighbor-follow, clear, filtering, and full readability without JS or in print.
 
-**Animation** (optional presentation layer) — see [animation.md](animation.md). Modes are `none` (default), `reveal`, `step`, and `loop`; motion never changes the static meaning or raises the complexity budget.
+**Animation** (optional): `none` (default), `reveal`, `step`, `loop` — see [animation.md](animation.md).

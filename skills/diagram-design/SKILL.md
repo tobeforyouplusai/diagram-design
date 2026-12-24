@@ -10,19 +10,15 @@ metadata:
 
 Create diagrams as self-contained HTML files with inline SVG and an editorial design system. Fifty-four visual types. Semantic patterns describe behavior; type references describe layout.
 
-**Script locations.** Packaged helpers named in §§10–13 (plus `scripts/verify_problem_investigation.py`) run from the installed skill directory. Hyphenated `verify-*`, `test-verify-*`, `lint-*`, and `build-*` helpers live only in the repository checkout; never run them bare from a skill directory.
-
----
+**Script locations.** Packaged helpers in §§5 and 10–13 (plus `scripts/verify_problem_investigation.py` and `scripts/mcp_server.py`) run from the installed skill directory. Hyphenated `verify-*`, `test-verify-*`, `lint-*`, and `build-*` scripts live only in the repository checkout; never run them bare from a skill directory.
 
 ## 0. First-time setup — style guide gate
 
-Before a project's first diagram, resolve any `.diagram-design` marker via [profiles.md](references/profiles.md) (owns marker failures; resolved markers skip this gate). Else open [style-guide.md](references/style-guide.md): if tokens are still shipped defaults (paper `#f5f5f5`, ink `#2d3142`, accent `#bf4520`), pause and ask — (a) website URL, (b) installed skill, (c) local folder, (d) paste tokens, (e) keep default, (f) saved profile / preset — then branch per [onboarding.md](references/onboarding.md) (`profiles.md` for **(f)**).
+Before a project's first diagram, resolve any `.diagram-design` marker via [profiles.md](references/profiles.md) (owns marker failures; resolved markers skip this gate). Else open [style-guide.md](references/style-guide.md): if tokens are still shipped defaults (paper `#f5f5f5`, ink `#2d3142`, accent `#bf4520`), pause and ask — (a) website URL, (b) installed skill, (c) local folder, (d) paste tokens, (e) keep default, (f) saved profile / preset (`blueprint`, `mono-print`, `graphite`) — then branch per [onboarding.md](references/onboarding.md) (`profiles.md` for **(f)**).
 
 **Unattended runs** (no user can answer): do not stall. Take **(e)** without writing a marker or editing `style-guide.md`, state beside the deliverable that it uses the shipped default skin and can be restyled on request. Never ship it silently. If a user can answer, ask. See [`references/onboarding.md`](references/onboarding.md#unattended-runs).
 
-Skip this gate once customized or default-chosen: a leading profile header means a saved profile; other token, typography, or `Font source` edits mean **custom-unsaved** (skip and offer to save a profile).
-
----
+Once customized or default-chosen, skip this gate: a leading profile header means a saved profile; other token, typography, or `Font source` edits mean **custom-unsaved** (skip and offer to save via `profiles.md`).
 
 ## 1. Philosophy
 
@@ -31,8 +27,6 @@ Skip this gate once customized or default-chosen: a leading profile header means
 ## 2. When to Use
 
 Use for the 54 visual types (§3) when a visual beats prose, tables, or lists; skip unicode sketches, lists, attribute-only before/after (use a table; topology changes use Architecture delta), or one-shape figures.
-
----
 
 ## 3. Selection: semantic pattern, then visual type
 
@@ -52,7 +46,7 @@ For behavior, state, enforcement, risk or distance, load [`references/semantic-p
 | An agreed problem needs investigation questions, shared information dependencies, and one integration decision | **Problem-investigation decomposition** → Dependency graph |
 | Sites along a linear asset to scale; span lengths; a declared axis break | **Route strip** → Timeline |
 
-The pattern owns semantic primitives and its tighter budget; the type owns layout grammar (pick one dominant axis — patterns add primitives, never a second grammar). **Always load the chosen type reference before drawing** (and `semantic-patterns.md` when routed); load [animation.md](references/animation.md) only when motion is requested or clarifies ordered change.
+The pattern owns semantic primitives and its tighter budget; the type owns layout grammar (pick one dominant axis — patterns add primitives, never a second grammar). **Always load the chosen type reference before drawing** (`type-<kebab>.md`, noting `type-layers.md`, `type-state.md`, and `type-dependency.md`, or lookup via `visual-type-guide.md`; plus `semantic-patterns.md` when routed); load [animation.md](references/animation.md) only when motion is requested or clarifies ordered change.
 
 ### Confirm before drawing
 
@@ -66,21 +60,19 @@ Before drawing, load the [drawing checklist](references/drawing-checklist.md): a
 
 [style-guide.md](references/style-guide.md) is the single source of truth for colors, typography, and tokens; resolve `{role}` placeholders against it before emitting.
 
-**Focal rule:** `accent` on 1–2 elements max; everything else is `ink`/`muted`/`soft`.
+**Focal rule:** `accent` on 1–2 elements max; everything else is `ink`/`muted`/`soft` (`link` on HTTP/API/external arrows).
 
 **Node treatments:** [style-guide.md § Node type → treatment](references/style-guide.md#node-type--treatment).
 
-**Typography:** follow [Typography](references/style-guide.md#typography), [size presets](references/output-spec.md), and [offline/system fonts](references/style-guide.md#font-source); mono is for technical content only, never JetBrains Mono.
+**Typography:** `Instrument Serif` H1 and italic callouts (brand heading family for requested all-sans), `Geist` 600 node names, `Geist Mono` technical labels/tags/arrows — never blanket mono or JetBrains Mono. See [Typography](references/style-guide.md#typography), [size presets](references/output-spec.md), and [offline/system fonts](references/style-guide.md#font-source).
 
 **Non-Latin labels** — extend the family: [Korean](references/style-guide.md#korean-labels), [Chinese](references/style-guide.md#traditional-chinese-labels), [Japanese](references/style-guide.md#japanese-labels), [Cyrillic](references/style-guide.md#cyrillic-labels).
 
 **Japanese report diagrams (fork)** — read [japanese-report-guide.md](references/japanese-report-guide.md) before choosing a type (selection delta, anchors, layout scoring, and 4-step gate with `scripts/score_layout.py`). Its §3 screen-standard density and complexity budget replaces the §7 budget on screen — aim near 16 nodes and 18 arrows, not the §7 ceiling of 9 (print/A4 reverts to §7); otherwise this skill wins.
 
----
-
 ## 6. Core SVG Primitives
 
-Exact markup and optional primitives: [primitives-core.md](references/primitives-core.md) and the drawing checklist.
+Draw connectors before nodes. Markup and optional primitives (callouts, icons, sketchy, terminal): [primitives-core.md](references/primitives-core.md) and the drawing checklist.
 
 ### Mandatory connector rules
 
@@ -91,7 +83,7 @@ Non-negotiable; §9 checks each one. Full text: [primitives-core.md § Mandatory
 3. **No overlaps.** Offset parallel routes ≥12px; hop at a single crossing.
 4. **Fan attach points.** Distinct edge ports at `L * k / (N + 1)`, ≥12px apart (8px on tiny boxes).
 5. **No transit behind non-endpoint boxes.** Reroute; if unavoidable, dashed (`4,3`), label at visible end, no marker on the middle box.
-6. **Mask before node.** Never let a label mask overlap a later-drawn node (checked by `verify_geometry.py`).
+6. **Mask before node.** Never let a label mask overlap a later-drawn node (badge masks inside a node are fine; checked by `verify_geometry.py`).
 
 ## 7. Layout & Spacing
 
@@ -116,14 +108,12 @@ Run every check in the [drawing checklist](references/drawing-checklist.md) befo
 ### To create a new diagram
 
 1. Copy the closest template (minimal, full, motion only when requested, explore for interactive).
-2. Pick a semantic pattern (§3) if relevant and load the type reference.
+2. Pick a semantic pattern (§3) if relevant; load the type reference, `style-guide.md`, `primitives-core.md`, and `drawing-checklist.md` (plus `japanese-report-guide.md` for Japanese reports).
 3. Replace eyebrow, h1, and SVG body; set `[diagram-slug]`, `<title>`, and `<desc>`.
 4. Motion: load `animation.md` (motion controller verbatim). Interactive: follow `drawing-checklist.md §10` (exploration controller verbatim). Static diagrams use no script.
 5. Run `python3 scripts/self_check.py <file>` and `python3 scripts/verify_geometry.py <file>` from the skill directory; apply each reported fix (moving text and connectors with boxes) and re-run until clean.
-6. Render and look: from this skill's directory run `python3 scripts/export_png.py <file> <scratch-dir>/preview.png 1` into a temporary folder (not beside the deliverable), judged at real size. Open the PNG and look for clipped or overlapping text, a label away from its connector, a connector crossing or missing its box, stacked connectors, uneven gaps, an empty band beside a dense cluster, viewBox-edge cuts, and text too small at 100%. Name at least one defect, or say why each item does not apply; anything you would have to explain apologetically is a defect. Fix by restructuring before nudging; re-render at most twice; trust `verify_geometry.py` over your eyes on geometry. If Playwright or its browser is missing, write "automated checks passed; not visually reviewed".
+6. Render and look: run `python3 scripts/export_png.py <file> <scratch-dir>/preview.png 1` from the skill directory into a temp folder (never beside the deliverable). Inspect at 100% for clipped/overlapping text, connector labels adrift, connectors crossing or missing boxes or stacking, uneven gaps, empty bands beside dense clusters, viewBox-edge cuts, or tiny text. Name ≥1 defect or clear each item (anything needing an excuse is a defect). Restructure before nudging; re-render ≤2x; trust `verify_geometry.py` over your eyes on geometry. Without Playwright/browser, write "automated checks passed; not visually reviewed".
 7. Run the §9 taste gate.
-
----
 
 ## 11. Importing an Existing Diagram (draw.io), Mermaid, Excalidraw, and PlantUML
 
@@ -142,21 +132,17 @@ Set before drawing. Full spec: [output-spec.md](references/output-spec.md).
 
 The size preset sets the `viewBox` and the type ramp; `faithful` is the only exemption from the §7 budget — zoned above 9 nodes, split above 24. The §6 connector rules never relax.
 
----
-
 ## 12. Output
 
 Always deliver one self-contained `.html` file: embedded CSS (only Google Fonts external) and inline SVG, static by default (motion stays meaningful without JS; see `animation.md`).
 
 ### Accessible SVG contract
 
-Templates bake in the structure ([primitives-core.md § Accessible SVG contract](references/primitives-core.md#accessible-svg-contract); checked by `self_check.py`). Keep `<title>` ≤60 chars, `<desc>` one sentence on content (not geometry), and `aria-hidden="true"` on decorative SVGs.
+Templates bake in `role="img"` and `aria-labelledby` ([primitives-core.md § Accessible SVG contract](references/primitives-core.md#accessible-svg-contract); checked by `self_check.py`). Use unique `<slug>-title` / `<slug>-desc` IDs (never bare `title`/`desc`), `<title>` first before `<defs>` (≤60 chars), `<desc>` one content sentence (not geometry), and `aria-hidden="true"` on decorative SVGs.
 
 ### Exporting to PNG / SVG / PDF
 
 Never produce export files unprompted (the §10 scratch preview is not an export). Only when asked to export, save, rasterize, or convert, load [export.md](references/export.md) and run `scripts/export_svg.py`, `scripts/export_png.py`, or `scripts/export_pdf.py` per that reference.
-
----
 
 ## 13. Reporting a Problem With the Skill
 

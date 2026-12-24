@@ -20,27 +20,27 @@ main へのマージは純也さんの判断待ち。
 
 ## 結果
 
-本文（frontmatter 除外）24,390 → 16,646 バイト（-7,744、約32%減）。
-上限までの余白は 7,354 バイト（初回試作 15,758 バイトから、クロスレビューで
-ゲート修復・導線強化・日本語段落の明確化により +888 バイト戻した）。
+本文（frontmatter 除外）24,390 → 13,531 バイト（-10,859、約44.5%減）。
+上限までの余白は 10,469 バイト。描画時に毎回読む `references/drawing-checklist.md` も
+§10 移設後の重複整理・圧縮により 10,027 → 9,129 バイト（-898）に引き締めた。
 本家のゲート側（`scripts/`）には一切触れていない。
 
-| 節 | 変更前 | 変更後 | 差 |
+| 節 | 変更前 (main) | 変更後 | 差 |
 |---|---:|---:|---:|
-| (preamble) | 867 | 820 | -47 |
-| 0. First-time setup | 2,092 | 1,495 | -597 |
-| 1. Philosophy | 629 | 329 | -300 |
-| 2. When to Use | 571 | 401 | -170 |
-| 3. Selection | 3,133 | 2,774 | -359 |
+| (preamble) | 867 | 540 | -327 |
+| 0. First-time setup | 2,092 | 1,194 | -898 |
+| 1. Philosophy | 629 | 211 | -418 |
+| 2. When to Use | 571 | 235 | -336 |
+| 3. Selection | 3,133 | 2,600 | -533 |
 | 4. Universal Anti-patterns | 162 | 185 | +23 |
-| 5. Design System | 3,139 | 2,126 | -1,013 |
-| 6. Core SVG Primitives | 1,468 | 1,238 | -230 |
-| 7. Layout & Spacing | 912 | 806 | -106 |
+| 5. Design System | 3,139 | 1,512 | -1,627 |
+| 6. Core SVG Primitives | 1,468 | 1,141 | -327 |
+| 7. Layout & Spacing | 912 | 646 | -266 |
 | 8. Summary Card Pattern | 111 | 111 | 0 |
 | 9. Pre-Output Checklist | 135 | 135 | 0 |
-| 10. Templates & Variants | 5,362 | 2,184 | -3,178 |
-| 11. Importing | 3,351 | 2,386 | -965 |
-| 12. Output | 2,235 | 1,433 | -802 |
+| 10. Templates & Variants | 5,362 | 1,960 | -3,402 |
+| 11. Importing | 3,351 | 1,892 | -1,459 |
+| 12. Output | 2,235 | 946 | -1,289 |
 | 13. Reporting | 223 | 223 | 0 |
 
 ## 変更点（節ごと）
@@ -67,11 +67,12 @@ main へのマージは純也さんの判断待ち。
   SKILL.md 側は抽出コマンドと、`verify-mermaid-import.py` が検査する最小限の
   入口句（`gitGraph` → `references/type-git-graph.md`、`quadrantChart` /
   `classDiagram` / `sankey-beta` と `do not rebalance`）の1文に縮めた。
-- §5 のセマンティックロール表：表を1行の列挙に変えた。値の正本は
-  元々 `style-guide.md` で、表は早見表だった。
-- §12 のアクセシビリティ契約の列挙：長文版が
-  `primitives-core.md` にあるため、要点を1段落に圧縮した。
-  規則そのもの（role、aria-labelledby、title/desc の ID と長さ等）は残した。
+- §5 のセマンティックロール表：値の正本が元々 `style-guide.md` にあるため表を削除し、
+  Focal rule の1行（`accent` / `ink` / `muted` / `soft` / `link`）へ統合した。
+- §12 のアクセシビリティ契約の列挙：長文版が `primitives-core.md` にあるため、
+  要点を1段落に圧縮した（`role`、`aria-labelledby`、`<slug>-title`/`<slug>-desc` の
+  ID規則、`title` 先頭配置と長さ、`desc` の役割、`aria-hidden` はすべて保持）。
+  あわせて `primitives-core.md` 側の古い節参照文も整合させた。
 
 ### 圧縮したもの（意味は保持）
 
@@ -159,5 +160,9 @@ main へのマージは純也さんの判断待ち。
 ## 追記（2026-12-24）
 
 - 実走比較（agy、3題材×変更前main/Slim版）で壊れた振る舞いは観測されなかった。日本語報告書図の密度が弱かったため、日本語段落に画面標準の目安（16ノード・18矢印）を明記した。
-- Gemini先生の追加削減案の第1段13項目（ゲート無改変の純重複削除）を適用し、本文は 13,011 バイト（上限まで余白 10,989）。第2段（手順6移設・ダイヤル簡素化など）は未適用。
-- ゲートは semantic-motion / docs-sync / 取り込み4種 / テスト2種すべて通過。
+- Gemini先生の追加削減案の第1段13項目（ゲート無改変の純重複削除）を適用し、本文は一時 13,011 バイトまで縮小した。
+- 続く精査（Antigravity レビュー）で次の破綻防止・削りすぎ補正・追加圧縮を反映し、最終本文 **13,531 バイト**（余白 10,469 バイト）、`drawing-checklist.md` **9,129 バイト**とした：
+  - **不整合修正**: 前書きの同梱スクリプト説明に §5（`score_layout.py`）と `scripts/mcp_server.py`（厳格バンドラ向け）を補完。`primitives-core.md` の古い §12 参照文を更新。
+  - **削りすぎ補正**: §0 に同梱プリセット名（`blueprint` / `mono-print` / `graphite`）を復元。§3 にファイル名が型名と一致しない参照（`type-layers.md` / `type-state.md` / `type-dependency.md`）を明記し、`visual-type-guide.md` を開かない意味パターン経路での探索ミスを防止。§5 に `link` ロールと SVG 書体割当（`Instrument Serif` / `Geist` 600 / `Geist Mono`）を復元。§6 に描画順（矢印→箱）と任意プリミティブの導線・バッジ例外を補完。§10 手順2に描画前ロード対象（`style-guide.md` / `primitives-core.md` / `drawing-checklist.md` / 日本語ガイド）を明記。§12 に `<slug>-title` / `<slug>-desc`（素の `title`/`desc` 禁止）と `<defs>` 前配置を復元。
+  - **追加圧縮**: §10 手順6（Render and look）の文面引き締め、区切り線 `---` 整理、および毎回ロードされる `drawing-checklist.md` 内の重複 §7 削除と §10 対話型文書段落の圧縮（仕様欠落ゼロで -898 バイト）。
+- ゲートは semantic-motion / docs-sync / 取り込み4種 / doctor / sequence-oauth / install-scan すべて通過。
