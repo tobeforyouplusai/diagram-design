@@ -6,8 +6,6 @@ metadata:
   version: "2.6"
 ---
 
-# Diagram Design
-
 Create diagrams as self-contained HTML files with inline SVG and an editorial design system. Fifty-four visual types. Semantic patterns describe behavior; type references describe layout.
 
 **Script locations.** Packaged helpers in §§5 and 10–13 (plus `scripts/verify_problem_investigation.py` and `scripts/mcp_server.py`) run from the installed skill directory. Hyphenated `verify-*`, `test-verify-*`, `lint-*`, and `build-*` scripts live only in the repository checkout; never run them bare from a skill directory.

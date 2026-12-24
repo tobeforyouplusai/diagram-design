@@ -8,8 +8,6 @@ import math
 import pathlib
 import sys
 
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
-
 NETWORK_IDLE_TIMEOUT_MS = 15_000
 FALLBACK_SETTLE_MS = 4_000
 
@@ -32,6 +30,8 @@ def rasterize(
     network_idle_timeout_ms: int = NETWORK_IDLE_TIMEOUT_MS,
     fallback_settle_ms: int = FALLBACK_SETTLE_MS,
 ) -> None:
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
+
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         try:

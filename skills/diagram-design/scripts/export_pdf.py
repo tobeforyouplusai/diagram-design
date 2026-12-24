@@ -7,8 +7,6 @@ import argparse
 import pathlib
 import sys
 
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
-
 NETWORK_IDLE_TIMEOUT_MS = 15_000
 FALLBACK_SETTLE_MS = 4_000
 
@@ -105,6 +103,8 @@ def export_pdf(
     resolved = src.resolve()
     if resolved.name == "index.html" and resolved.parent.name == "assets":
         _fail("refusing to export gallery assets/index.html; specify a single diagram HTML file")
+
+    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, sync_playwright
 
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
