@@ -995,6 +995,79 @@ def load_verify_geometry_count(path: Path) -> int | None:
 
 
 def evaluate_diagram(path: Path, layout_arg: str = "auto", with_geometry: bool = False, force: bool = False) -> dict[str, Any]:
+    # Auto mode selection by rank coherence.
+    # The arrow-majority vote misreads stage-column layouts (many vertical
+    # arrows inside zones, reading order left-to-right across zones) as tb.
+    # Instead evaluate every mode and pick the one whose depth-vs-potential
+    # Spearman rank coherence is highest. All candidate values are kept in
+    # the result so the choice can be audited afterwards. Ties prefer the
+    # old majority-vote mode, then hybrid/lr/tb. If no mode yields a
+    # coherence value, fall back to the majority-vote mode.
+    #
+    # Switch condition: overriding the majority vote
+    # is only allowed when the winning mode's rank coherence is at/above
+    # 0.94, the point where the Pillar 1 coherence ramp already saturates
+    # at full marks (ramp(rank_coherence, 0.25, 0.94)). Adversarial checks
+    # showed flips/rewires recovering large scores by picking the axis
+    # whose coherence survived (all at/below 0.909), while the genuine
+    # stage-column case sits at 0.982. A majority verdict of "hybrid"
+    # counts as a verdict too: leaving it for lr/tb is a switch and needs
+    # the same threshold. Staying with the majority mode never needs it.
+    # A blocked switch keeps the majority result and records the block
+    # (attempted mode, its coherence, the threshold) for audit.
+    if layout_arg == "auto":
+        probe = parse_diagram(path, force=force)
+        if probe.applicable:
+            probe_nodes = {b.id: b for b in probe.nodes}
+            probe_edges = [e for e in probe.edges if not e.is_aux and e.u in probe_nodes and e.v in probe_nodes]
+            majority_mode = determine_layout_mode(probe_edges, probe_nodes, "auto")
+            candidates = {
+                mode: evaluate_diagram(path, layout_arg=mode, with_geometry=with_geometry, force=force)
+                for mode in ("lr", "tb", "hybrid")
+            }
+
+            def coherence_of(res: dict[str, Any]) -> float | None:
+                if not res.get("applicable"):
+                    return None
+                return res["pillars"]["flow_coherence"]["metrics"]["rank_coherence"]
+
+            preference = [majority_mode, "hybrid", "lr", "tb"]
+            best_mode: str | None = None
+            best_coherence: float | None = None
+            for mode in dict.fromkeys(preference):
+                coh = coherence_of(candidates[mode])
+                if coh is not None and (best_coherence is None or coh > best_coherence):
+                    best_mode, best_coherence = mode, coh
+            switch_threshold = 0.94
+            switch_blocked: dict[str, Any] | None = None
+            if best_mode is None:
+                best_mode = majority_mode
+            elif best_mode != majority_mode and best_coherence < switch_threshold:
+                switch_blocked = {
+                    "attempted_mode": best_mode,
+                    "attempted_rank_coherence": best_coherence,
+                    "threshold": switch_threshold,
+                }
+                best_mode = majority_mode
+            chosen = candidates[best_mode]
+            chosen["layout_mode_candidates"] = {
+                mode: {
+                    "rank_coherence": coherence_of(res),
+                    "overall_score": res.get("overall_score"),
+                    "band": res.get("band"),
+                }
+                for mode, res in candidates.items()
+            }
+            if switch_blocked is not None:
+                chosen["layout_mode_selected_by"] = "arrow_majority_switch_blocked"
+            elif best_coherence is not None:
+                chosen["layout_mode_selected_by"] = "rank_coherence"
+            else:
+                chosen["layout_mode_selected_by"] = "arrow_majority_fallback"
+            chosen["layout_mode_majority_vote"] = majority_mode
+            chosen["layout_mode_switch_blocked"] = switch_blocked
+            return chosen
+
     parsed = parse_diagram(path, force=force)
     if not parsed.applicable:
         return {
@@ -1585,7 +1658,21 @@ def evaluate_diagram(path: Path, layout_arg: str = "auto", with_geometry: bool =
     overall_score = min(weighted_score, min(pillar_scores) + 25.0)
 
     geom_failed = bool((geom_findings and geom_findings > 0) or has_overflow)
-    has_structural_advice = any(a["priority"] in {"P1", "P2"} for a in advices)
+    # A rank_or_store_coherence advice no longer vetoes
+    # Green when rank coherence is at/above 0.94, the point where the Pillar 1
+    # ramp for coherence already saturates at full marks
+    # (ramp(rank_coherence, 0.25, 0.94)). The advice itself stays visible;
+    # only the band veto is lifted, because at full-mark coherence the advice
+    # is driven by the store-position heuristic, not by flow inversion.
+    has_structural_advice = any(
+        a["priority"] in {"P1", "P2"}
+        and not (
+            a["category"] == "rank_or_store_coherence"
+            and rank_coherence is not None
+            and rank_coherence >= 0.94
+        )
+        for a in advices
+    )
 
     if geom_failed or overall_score < 50.0 or min(pillar_scores) < 35.0:
         overall_band = "Red"
@@ -1671,6 +1758,21 @@ def format_text_report(res: dict[str, Any]) -> str:
         f"総合評価: {res['band']} ({res['overall_score']:.1f} / 100)  "
         f"[mode={res['layout_mode']}, nodes={res['node_count']}, notes={res['annotation_count']}]",
     ]
+    if res.get("layout_mode_candidates"):
+        cand = ", ".join(
+            f"{mode}: rank={vals['rank_coherence']}, score={vals['overall_score']}"
+            for mode, vals in res["layout_mode_candidates"].items()
+        )
+        lines.append(
+            f"  向き候補 [{cand}] 選択={res['layout_mode']} "
+            f"({res.get('layout_mode_selected_by')}, 多数決={res.get('layout_mode_majority_vote')})"
+        )
+        blocked = res.get("layout_mode_switch_blocked")
+        if blocked:
+            lines.append(
+                f"  向き切替を阻止: {blocked['attempted_mode']} "
+                f"(整合={blocked['attempted_rank_coherence']:.3f} < 閾値{blocked['threshold']})"
+            )
     if res.get("geometry_findings"):
         lines.append(f"  ※ verify_geometry 違反: {res['geometry_findings']}件")
     if res.get("canvas_overflow_px2", 0) > 0:
